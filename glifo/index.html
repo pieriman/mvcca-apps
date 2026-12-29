@@ -1,0 +1,3241 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex, follow" />  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>GLIFO — Indovina il Carattere</title>
+
+  <!-- 20 SERIF Google Fonts (SOLO Regular 400) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400&family=Cormorant+Garamond:wght@400&family=Crimson+Pro:wght@400&family=Alegreya:wght@400&family=Fraunces:wght@400&family=Libre+Baskerville:wght@400&family=Source+Serif+4:wght@400&family=Merriweather:wght@400&family=Lora:wght@400&family=Spectral:wght@400&family=PT+Serif:wght@400&family=Cardo:wght@400&family=Bodoni+Moda:wght@400&family=Playfair+Display:wght@400&family=Abril+Fatface:wght@400&family=Prata:wght@400&family=Arvo:wght@400&family=Roboto+Slab:wght@400&family=Zilla+Slab:wght@400&family=Bitter:wght@400&display=swap" rel="stylesheet" />
+
+  <!-- 20 SANS-SERIF Google Fonts (SOLO Regular 400) -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400&family=Roboto:wght@400&family=Work+Sans:wght@400&family=DM+Sans:wght@400&family=Public+Sans:wght@400&family=Open+Sans:wght@400&family=Fira+Sans:wght@400&family=Source+Sans+3:wght@400&family=Lato:wght@400&family=Oswald:wght@400&family=Barlow:wght@400&family=Montserrat:wght@400&family=Josefin+Sans:wght@400&family=Jost:wght@400&family=Poppins:wght@400&family=Raleway:wght@400&family=Nunito:wght@400&family=Quicksand:wght@400&family=Space+Grotesk:wght@400&family=Exo+2:wght@400&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-app: #F6F4EF;
+      --surface: #FFFFFF;
+      --surface-soft: #FAF8F4;
+      --ink: #1A1917;
+      --muted: #666159;
+      --border: #E2DDD2;
+      --border-strong: #C9C1B2;
+      --yes-bg: #FFFDF4;
+      --yes-border: #10B981;
+      --yes-solid: #0F9D76;
+      --no-bg: #1E293B;
+      --no-border: #0F172A;
+      --ai-accent: #5B4BD6;
+      --ai-bg: #F3F1FE;
+      --danger: #DC2626;
+      --danger-bg: #FEF2F2;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --shadow-sm: 0 2px 8px rgba(26, 25, 23, 0.06);
+      --shadow-md: 0 10px 26px -10px rgba(26, 25, 23, 0.18);
+      --shadow-lg: 0 24px 60px -12px rgba(26, 25, 23, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      height: -webkit-fill-available;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      min-height: -webkit-fill-available;
+      background: var(--bg-app);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overscroll-behavior: none;
+    }
+
+    button, .card-inner, .q-btn, .setup-card {
+      touch-action: manipulation;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.45;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #CBC4B6; border-radius: 9999px; }
+
+    /* ===================================================================== */
+    /* APP SHELL                                                             */
+    /* ===================================================================== */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      height: -webkit-fill-available;
+      overflow: hidden;
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
+    }
+
+    .app-header {
+      flex-shrink: 0;
+      padding: calc(8px + env(safe-area-inset-top)) 14px 8px;
+      background: rgba(246, 244, 239, 0.96);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      z-index: 40;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--ink);
+      color: var(--bg-app);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'EB Garamond', Georgia, serif;
+      font-size: 20px;
+      line-height: 1;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1;
+    }
+
+    .brand-sub {
+      font-size: 10px;
+      color: var(--muted);
+      font-weight: 500;
+      margin-top: 2px;
+    }
+
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .seg-group {
+      display: inline-flex;
+      background: #E9E4D9;
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: #4B463F;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 6px 10px;
+      min-height: 34px;
+      border-radius: 8px;
+      transition: background 0.14s ease, color 0.14s ease;
+      white-space: nowrap;
+    }
+
+    .seg-btn.active { background: var(--ink); color: #FFFFFF; font-weight: 700; }
+    .seg-btn.active-oz { background: #FF2E54; color: #FFFFFF; font-weight: 700; }
+    .seg-btn.active-ny { background: #171717; color: #FBF7EE; font-weight: 700; }
+    .seg-btn.active-riso { background: #FF48B0; color: #FFFFFF; font-weight: 700; }
+    .seg-btn.active-vs { background: var(--ai-accent); color: #FFFFFF; font-weight: 700; }
+
+    .ctrl-btn {
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 6px 10px;
+      min-height: 36px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .ctrl-btn.is-on { background: #E7F3FF; border-color: #3B82F6; color: #1E3A8A; }
+    .ctrl-btn.is-on-amber { background: #FEF3C7; border-color: #D97706; color: #78350F; }
+    .ctrl-btn.primary { background: var(--ink); border-color: var(--ink); color: #FFFFFF; font-weight: 700; }
+
+    /* ===================================================================== */
+    /* WORKSPACE (DESKTOP 2 COLONNE / MOBILE SPLIT-VIEWPORT)                 */
+    /* ===================================================================== */
+    .workspace {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      overflow: hidden;
+    }
+
+    .questions-pane {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .pane-status {
+      padding: 10px 12px;
+      background: var(--surface-soft);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      letter-spacing: 0.01em;
+    }
+
+    .badge-emerald { background: #E3F6EF; color: #065F46; }
+    .badge-dark { background: var(--ink); color: #FFFFFF; }
+    .badge-serif { background: #FFE4EA; color: #9F1239; }
+    .badge-sans { background: #DBEAFE; color: #1E40AF; }
+    .badge-ai { background: var(--ai-bg); color: var(--ai-accent); border: 1px solid #D5CEFC; }
+
+    .explore-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .action-pill {
+      flex: 1;
+      min-height: 36px;
+      padding: 6px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .action-pill.yes { border-color: var(--yes-border); color: #065F46; background: #ECFDF5; }
+    .action-pill.no { border-color: #334155; color: #F8FAFC; background: #1E293B; }
+    .action-pill.ask-main { background: var(--yes-solid); border-color: var(--yes-solid); color: #FFFFFF; }
+    .action-pill.ai-turn { background: var(--ai-accent); border-color: var(--ai-accent); color: #FFFFFF; }
+
+    .metrics-legend {
+      display: none;
+      padding: 6px 12px;
+      background: #EFF6FF;
+      border-bottom: 1px solid #BFDBFE;
+      font-size: 10px;
+      font-weight: 600;
+      color: #334155;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+    body.show-metrics .metrics-legend { display: flex; }
+    .leg-item { display: inline-flex; align-items: center; gap: 4px; }
+    .leg-line { display: inline-block; width: 12px; height: 0; }
+    .leg-cap { border-top: 2px dotted #D97706; }
+    .leg-base { border-top: 2px solid #DC2626; }
+    .leg-asc { border-top: 2px dashed #059669; }
+    .leg-x { border-top: 2px dashed #2563EB; }
+
+    .questions-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .q-group { display: flex; flex-direction: column; gap: 5px; }
+    .q-group-title {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      padding: 0 4px;
+    }
+
+    .q-row { display: flex; align-items: stretch; gap: 4px; }
+
+    .q-btn {
+      flex: 1;
+      min-height: 44px;
+      padding: 8px 10px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 500;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      line-height: 1.25;
+      transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+    }
+
+    .q-btn.is-pinned { background: #FEF3C7; border-color: #D97706; color: #78350F; font-weight: 700; }
+    .q-btn.is-asked-yes { background: #ECFDF5; border-color: #6EE7B7; color: #065F46; font-weight: 600; cursor: default; }
+    .q-btn.is-asked-no { background: #FEF2F2; border-color: #FECACA; color: #991B1B; text-decoration: line-through; opacity: 0.8; cursor: default; }
+
+    .q-count {
+      flex-shrink: 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 6px;
+      border-radius: 6px;
+      background: #F1EEE7;
+      color: #57534E;
+      white-space: nowrap;
+    }
+    .q-btn.is-asked-yes .q-count { background: #059669; color: #FFFFFF; }
+    .q-btn.is-asked-no .q-count { background: #DC2626; color: #FFFFFF; }
+
+    .pin-btn {
+      width: 42px;
+      min-height: 44px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .pin-btn.active { background: #F59E0B; border-color: #D97706; color: #1A1917; }
+
+    @media (hover: hover) and (pointer: fine) {
+      .q-btn.is-usable:hover { background: var(--ink); border-color: var(--ink); color: #FFFFFF; }
+      .q-btn.is-usable:hover .q-count { background: #33302B; color: #F4F1EA; }
+      .card-slot.is-active .card-inner:hover { border-color: var(--ink); box-shadow: var(--shadow-md); transform: translateY(-2px); }
+    }
+
+    /* ===================================================================== */
+    /* TABELLONE CARTE + ARENA 1 VS 1 + ARCHITETTURA FLIP                    */
+    /* ===================================================================== */
+    .board-pane {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 14px 16px calc(24px + env(safe-area-inset-bottom));
+    }
+
+    .vs-top-arena {
+      display: none;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .vs-top-arena.show { display: grid; }
+
+    .vs-slot {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 8px 10px;
+      box-shadow: var(--shadow-sm);
+      min-width: 0;
+    }
+
+    .vs-slot.is-ai { background: #F8F7FE; border-color: #D5CEFC; }
+    .vs-slot.is-human { background: #F2FBF7; border-color: #A7F3D0; }
+
+    .vs-slot-thumb {
+      width: 52px;
+      height: 58px;
+      border-radius: 10px;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+      background: #F4EFE2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--ai-accent);
+    }
+    .vs-slot-thumb svg { width: 100%; height: 100%; display: block; }
+
+    .vs-slot-meta { min-width: 0; flex: 1; }
+    .vs-slot-kicker {
+      font-size: 9px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+    .vs-slot-name {
+      font-size: 16px;
+      line-height: 1.15;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+    }
+    .vs-slot-sub { font-size: 10.5px; color: var(--muted); margin-top: 2px; font-weight: 600; }
+
+    .feedback-bar {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+    .feedback-bar.show { display: flex; }
+
+    .fb-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 12px;
+      color: #FFFFFF;
+      flex-shrink: 0;
+    }
+
+    .fb-body { flex: 1; min-width: 0; }
+    .fb-title { font-size: 13px; font-weight: 700; color: var(--ink); }
+    .fb-sub { font-size: 11px; color: var(--muted); margin-top: 1px; line-height: 1.3; }
+
+    .board-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(182px, 1fr));
+      gap: 12px;
+    }
+
+    /* .card-slot gestisce ESCLUSIVAMENTE la posizione FLIP translate(dx, dy) */
+    .card-slot {
+      will-change: transform;
+      position: relative;
+      display: flex;
+    }
+
+    /* .card-inner gestisce stile, colore, hover e scale(0.96) 2D di eliminazione */
+    .card-inner {
+      position: relative;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      transition: opacity 0.28s ease, filter 0.28s ease, transform 0.28s ease,
+                  background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    /* Eliminazione 2D pulita (ZERO 3D/rotateX!) */
+    .card-slot.is-eliminated .card-inner {
+      opacity: 0.28;
+      filter: grayscale(0.82);
+      -webkit-filter: grayscale(0.82);
+      transform: scale(0.96);
+      background: #E8E5DE;
+      border-color: #D6D1C6;
+    }
+
+    .card-slot.cmp-yes .card-inner {
+      background-color: var(--yes-bg) !important;
+      border-color: var(--yes-border) !important;
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.34), 0 8px 18px -6px rgba(16, 185, 129, 0.22) !important;
+    }
+
+    .card-slot.cmp-no .card-inner {
+      background-color: var(--no-bg) !important;
+      border-color: var(--no-border) !important;
+      color: #F8FAFC !important;
+    }
+
+    .card-slot.cmp-no .card-font-name,
+    .card-slot.cmp-no .glifo-word { color: #F8FAFC !important; }
+    .card-slot.cmp-no .diag-strip { color: #CBD5E1 !important; }
+    .card-slot.cmp-no .card-family { background: rgba(255,255,255,0.12) !important; color: #E2E8F0 !important; }
+    .card-slot.cmp-no .card-specimen-box { border-top-color: #334155 !important; background: #162032 !important; }
+
+    .card-portrait-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 120 / 136;
+      overflow: hidden;
+      background: #F4EFE2;
+      border-bottom: 1px solid rgba(0,0,0,0.06);
+    }
+
+    .card-portrait-box svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .card-top-pills {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      right: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .card-action-btns {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      pointer-events: auto;
+    }
+
+    .card-icon-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid rgba(26, 25, 23, 0.14);
+      background: rgba(255, 255, 255, 0.94);
+      color: var(--ink);
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.08);
+    }
+
+    .card-icon-btn.guess-btn {
+      background: #ECFDF5;
+      border-color: #10B981;
+      color: #065F46;
+    }
+
+    .cmp-pill {
+      display: none;
+      font-size: 9.5px;
+      font-weight: 800;
+      padding: 3px 7px;
+      border-radius: 6px;
+      letter-spacing: 0.03em;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.12);
+    }
+    .card-slot.cmp-yes .cmp-pill { display: inline-block; background: var(--yes-solid); color: #FFFFFF; }
+    .card-slot.cmp-no .cmp-pill { display: inline-block; background: #0F172A; color: #F8FAFC; }
+
+    /* NOME PROTAGONISTA */
+    .card-name-hero {
+      padding: 13px 10px 10px;
+      min-height: 78px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 5px;
+    }
+
+    .card-font-name {
+      font-size: clamp(17px, 1.4vw, 21px);
+      line-height: 1.15;
+      font-weight: 400;
+      color: var(--ink);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      word-break: break-word;
+    }
+    .card-font-name.is-long { font-size: clamp(14.5px, 1.18vw, 17.5px); }
+
+    .card-family {
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #F3F0E8;
+      color: var(--muted);
+    }
+
+    body.hide-names .card-font-name {
+      color: transparent !important;
+      background: #E4E0D5;
+      border-radius: 6px;
+      min-width: 72%;
+      min-height: 22px;
+      user-select: none;
+    }
+    body.hide-names .card-slot.cmp-no .card-font-name { background: #334155; }
+
+    .card-specimen-box {
+      border-top: 1px solid #EFECE4;
+      background: #FCFBF8;
+      padding: 8px 4px 10px;
+      text-align: center;
+    }
+
+    .glifo-word {
+      position: relative;
+      display: block;
+      text-align: center;
+      padding: 0 32px;
+      line-height: 1.28;
+      white-space: nowrap;
+      overflow: visible;
+      font-weight: 400;
+    }
+    .card-glifo { font-size: 29px; color: var(--ink); }
+ .is-oldstyle-nums { font-variant-numeric: oldstyle-nums; }
+    .diag-strip {
+      font-size: 14px;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+      margin-top: 2px;
+      font-weight: 400;
+    }
+
+    .baseline-strut {
+      display: inline-block;
+      width: 0;
+      height: 0;
+      vertical-align: baseline;
+    }
+
+    .metric-line {
+      display: none;
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 0;
+      pointer-events: none;
+      z-index: 8;
+    }
+    body.show-metrics .metric-line,
+    .local-show-metrics .metric-line { display: block; }
+
+    .metric-tag {
+      position: absolute;
+      top: -5px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 7.5px;
+      font-weight: 800;
+      line-height: 1;
+      padding: 1px 3px;
+      border-radius: 3px;
+      white-space: nowrap;
+    }
+    .metric-tag.left { left: 2px; }
+    .metric-tag.right { right: 2px; }
+
+    .line-cap { border-top: 1.4px dotted #D97706; }
+    .line-cap .metric-tag { background: #FEF3C7; color: #92400E; }
+    .line-base { border-top: 1.4px solid #DC2626; }
+    .line-base .metric-tag { background: #FEE2E2; color: #991B1B; }
+    .line-asc { border-top: 1.4px dashed #059669; }
+    .line-asc .metric-tag { background: #D1FAE5; color: #065F46; }
+    .line-x { border-top: 1.4px dashed #2563EB; }
+    .line-x .metric-tag { background: #DBEAFE; color: #1E40AF; }
+
+    /* ===================================================================== */
+    /* EVIDENZIATORE ANATOMICO OTTICO                                        */
+    /* ===================================================================== */
+    .glifo-word > span[class^="ch-"],
+    .diag-strip > span[class^="ch-"] {
+      display: inline-block;
+      border-radius: 3px;
+      transition: background-color 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .hl-serif .ch-G, .hl-serif .ch-l, .hl-serif .ch-f, .hl-serif .ch-A, .hl-serif .ch-Q {
+      background: rgba(245, 158, 11, 0.28);
+      box-shadow: 0 0 0 1px rgba(217, 119, 6, 0.72);
+    }
+    .hl-xsize .ch-i, .hl-xsize .ch-o, .hl-xsize .ch-a {
+      background: rgba(37, 99, 235, 0.20);
+      box-shadow: 0 1.5px 0 #DC2626, 0 -1.5px 0 #2563EB;
+    }
+    .hl-asc .ch-l, .hl-asc .ch-f {
+      background: rgba(16, 185, 129, 0.24);
+      box-shadow: 0 -2px 0 #059669;
+    }
+    .hl-width .glifo-word {
+      background: rgba(59, 130, 246, 0.08);
+      box-shadow: inset 0 0 0 1.5px rgba(59, 130, 246, 0.45);
+      border-radius: 6px;
+    }
+    .hl-contrast .ch-G, .hl-contrast .ch-o {
+      background: rgba(14, 165, 233, 0.24);
+      box-shadow: 0 0 0 1.5px rgba(2, 132, 199, 0.78);
+    }
+    .hl-axis .ch-o {
+      background: rgba(139, 92, 246, 0.24);
+      box-shadow: 0 0 0 1.5px rgba(124, 58, 237, 0.76);
+      border-radius: 9999px;
+    }
+    .hl-term .ch-f, .hl-term .ch-a {
+      background: rgba(244, 63, 94, 0.22);
+      box-shadow: 0 0 0 1.5px rgba(225, 29, 72, 0.75);
+      border-radius: 9999px;
+    }
+    .hl-idot .ch-i {
+      background: rgba(245, 158, 11, 0.34);
+      box-shadow: 0 -2px 0 #D97706;
+    }
+    .hl-storeys .ch-a, .hl-storeys .ch-g {
+      background: rgba(16, 185, 129, 0.28);
+      box-shadow: 0 0 0 1.5px #059669;
+    }
+    .hl-eye .ch-o, .hl-eye .ch-s {
+      background: rgba(20, 184, 166, 0.26);
+      box-shadow: 0 0 0 1.5px #0D9488;
+      border-radius: 9999px;
+    }
+    .hl-q .ch-Q {
+      background: rgba(217, 119, 6, 0.26);
+      box-shadow: 0 0 0 1.5px #B45309;
+    }
+    .hl-oldstyle .ch-3 {
+      background: rgba(239, 68, 68, 0.28);
+      box-shadow: 0 0 0 1.5px #DC2626;
+    }
+    .hl-inktrap .ch-A, .hl-inktrap .ch-g, .hl-inktrap .ch-a {
+      background: rgba(168, 85, 247, 0.24);
+      box-shadow: 0 0 0 1.5px #7C3AED;
+    }
+
+    /* ===================================================================== */
+    /* MOBILE SPLIT-VIEWPORT (<= 900px)                                      */
+    /* ===================================================================== */
+    .mobile-mid-bar { display: none; }
+
+    @media (max-width: 900px) {
+      .workspace { display: flex; flex-direction: column; }
+
+      .board-pane {
+        order: 1;
+        height: 49dvh;
+        min-height: 49dvh;
+        max-height: 49dvh;
+        padding: 8px 8px 12px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .vs-top-arena { gap: 6px; margin-bottom: 8px; }
+      .vs-slot { padding: 6px; gap: 6px; }
+      .vs-slot-thumb { width: 38px; height: 42px; font-size: 20px; }
+      .vs-slot-name { font-size: 13px; }
+
+      .board-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      @media (min-width: 580px) {
+        .board-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      }
+
+      .card-name-hero { min-height: 62px; padding: 9px 6px 7px; }
+      .card-font-name { font-size: 16px; }
+      .card-font-name.is-long { font-size: 14px; }
+      .card-glifo { font-size: 25px; }
+      .glifo-word { padding: 0 26px; }
+
+      .mobile-mid-bar {
+        order: 2;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 6px 10px;
+        background: var(--surface);
+        border-bottom: 1px solid var(--border-strong);
+        flex-shrink: 0;
+        z-index: 30;
+      }
+
+      .mob-mid-info { min-width: 0; flex: 1; }
+      .mob-mid-q { font-size: 11px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .mob-mid-counts { font-size: 10px; font-family: ui-monospace, monospace; color: var(--muted); }
+
+      .mob-mid-btns { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+      .mob-btn {
+        min-height: 42px;
+        padding: 6px 10px;
+        border-radius: 9px;
+        border: 1px solid var(--border-strong);
+        background: var(--surface);
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--ink);
+      }
+      .mob-btn.primary { background: var(--yes-solid); border-color: var(--yes-solid); color: #FFFFFF; }
+      .mob-btn.ai { background: var(--ai-accent); border-color: var(--ai-accent); color: #FFFFFF; }
+
+      .questions-pane {
+        order: 3;
+        flex: 1;
+        border-right: none;
+        padding-bottom: env(safe-area-inset-bottom);
+      }
+
+      .questions-scroll { padding: 8px 8px calc(14px + env(safe-area-inset-bottom)); }
+      .ctrl-label-hide { display: none; }
+    }
+
+    /* ===================================================================== */
+    /* MODALI (OPEN/HIDDEN/POINTER-EVENTS)                                   */
+    /* ===================================================================== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      display: none;
+      pointer-events: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(20, 19, 17, 0.62);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      padding: calc(12px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));
+    }
+
+    .modal-overlay.open { display: flex; pointer-events: auto; }
+    .modal-overlay.hidden { display: none !important; pointer-events: none !important; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 680px;
+      max-height: 92dvh;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 20px;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .modal-card.wide { max-width: 920px; }
+    .modal-card.narrow { max-width: 520px; }
+
+    .modal-head {
+      padding: 12px 16px;
+      background: var(--surface-soft);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .modal-title { margin: 0; font-size: 16px; font-weight: 800; color: var(--ink); }
+
+    .modal-close {
+      min-width: 42px;
+      min-height: 42px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .modal-body {
+      padding: 16px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .setup-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(126px, 1fr));
+      gap: 8px;
+    }
+
+    .setup-card {
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+      overflow: hidden;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      text-align: center;
+    }
+    .setup-card:hover { border-color: var(--ai-accent); transform: translateY(-1px); }
+    .setup-card svg { width: 100%; aspect-ratio: 120 / 136; display: block; }
+    .setup-card-name { padding: 6px 5px; font-size: 13px; line-height: 1.15; color: var(--ink); }
+
+    .ai-question-box {
+      background: var(--ai-bg);
+      border: 1.5px solid #C7BEF9;
+      border-radius: 14px;
+      padding: 12px 14px;
+      text-align: center;
+    }
+    .ai-q-label { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ai-accent); }
+    .ai-q-text { font-size: 17px; font-weight: 800; color: var(--ink); margin-top: 4px; line-height: 1.25; }
+
+    .ai-secret-stage {
+      display: grid;
+      grid-template-columns: 164px 1fr;
+      gap: 14px;
+      align-items: center;
+      background: #FAF8F4;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+    @media (max-width: 580px) {
+      .ai-secret-stage { grid-template-columns: 1fr; text-align: center; }
+      .ai-secret-stage .portrait-lg { max-width: 136px; margin: 0 auto; }
+    }
+
+    .portrait-lg {
+      width: 100%;
+      aspect-ratio: 120 / 136;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #F4EFE2;
+    }
+    .portrait-lg svg { width: 100%; height: 100%; display: block; }
+
+    .error-explain-box {
+      display: none;
+      background: var(--danger-bg);
+      border: 1.5px solid #FCA5A5;
+      border-radius: 12px;
+      padding: 11px 13px;
+      color: #7F1D1D;
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+    .error-explain-box.show { display: block; animation: shakeX 0.34s ease; }
+
+    .ok-explain-box {
+      display: none;
+      background: #ECFDF5;
+      border: 1.5px solid #6EE7B7;
+      border-radius: 12px;
+      padding: 11px 13px;
+      color: #065F46;
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+    .ok-explain-box.show { display: block; }
+
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    .yes-no-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .btn-big-yes, .btn-big-no {
+      min-height: 52px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 800;
+      border: none;
+      color: #FFFFFF;
+    }
+    .btn-big-yes { background: var(--yes-solid); }
+    .btn-big-no { background: #1E293B; }
+
+    .specimen-panel {
+      background: var(--bg-app);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 10px;
+      text-align: center;
+      overflow-x: auto;
+    }
+    .modal-glifo { font-size: 48px; color: var(--ink); }
+    .modal-diag { font-size: 22px; color: var(--muted); letter-spacing: 0.1em; margin-top: 4px; }
+
+    .result-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .result-box {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+      text-align: center;
+      background: var(--surface-soft);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===================================================================== -->
+  <!-- DEFS GLOBALI RISOGRAPH: RETINATURA DIAGONALE + GRANA CARTA REALISTICA -->
+  <!-- ===================================================================== -->
+  <svg width="0" height="0" style="position:absolute;overflow:hidden;pointer-events:none" aria-hidden="true">
+    <defs>
+      <pattern id="riso-diag-28" width="8.5" height="8.5" patternUnits="userSpaceOnUse" patternTransform="rotate(28)">
+        <circle cx="4.25" cy="4.25" r="0.98" fill="#FFFFFF" fill-opacity="0.45" />
+      </pattern>
+      <pattern id="riso-diag-34" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(34)">
+        <circle cx="4.5" cy="4.5" r="1.05" fill="#FFFFFF" fill-opacity="0.38" />
+      </pattern>
+      <filter id="riso-paper-grain" x="0%" y="0%" width="100%" height="100%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch" result="noise"/>
+        <feColorMatrix type="saturate" values="0" in="noise" result="gray"/>
+      </filter>
+    </defs>
+  </svg>
+
+  <div class="app-shell">
+    <!-- HEADER PULITO -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-mark">G</div>
+        <div>
+          <h1 class="brand-title">GLIFO</h1>
+          <div class="brand-sub">Indovina il Carattere · <a href="https://www.mvcca.it/backdoor/" target="_blank" rel="noopener" style="color:#FF48B0;font-weight:700;text-decoration:none;">by MVCCA ↗</a></div>        </div>
+      </div>
+
+      <div class="header-controls">
+        <div class="seg-group" role="group" aria-label="Modalità di gioco">
+          <button type="button" class="seg-btn mode-btn active" data-mode="explore">Esplorazione</button>
+          <button type="button" class="seg-btn mode-btn" data-mode="vs">1 vs 1</button>
+        </div>
+
+        <div class="seg-group" role="group" aria-label="Stile illustrazione">
+          <button type="button" class="seg-btn style-btn active-oz" data-style="oz">OZ flat</button>
+          <button type="button" class="seg-btn style-btn" data-style="ny">New Yorker</button>
+          <button type="button" class="seg-btn style-btn" data-style="riso">Riso</button>
+        </div>
+
+        <button type="button" id="btn-metrics" class="ctrl-btn">
+          <span>📏</span><span class="ctrl-label-hide">Linee Metriche</span>
+        </button>
+
+        <button type="button" id="btn-names" class="ctrl-btn">
+          <span>👁️</span><span class="ctrl-label-hide" id="btn-names-label">Nascondi Nomi</span>
+        </button>
+
+        <button type="button" id="btn-reset" class="ctrl-btn primary">
+          <span>↻</span><span class="ctrl-label-hide" id="btn-reset-label">Ricomincia</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <!-- SIDEBAR DOMANDE -->
+      <aside class="questions-pane">
+        <div class="pane-status">
+          <div class="status-row">
+            <span id="status-main-badge" class="badge badge-emerald">40 / 40 attive</span>
+            <span id="status-branch-badge" class="badge badge-dark">Serif + Sans</span>
+            <span id="status-extra-badge" class="badge badge-ai" style="display:none;">Turno 1</span>
+          </div>
+
+          <div id="explore-actions" class="explore-actions">
+            <button type="button" id="btn-filter-yes" class="action-pill yes" disabled>Applica SÌ</button>
+            <button type="button" id="btn-filter-no" class="action-pill no" disabled>Applica NO</button>
+            <button type="button" id="btn-undo" class="action-pill" disabled>↶ Annulla</button>
+          </div>
+
+          <div id="vs-actions" class="explore-actions" style="display:none;">
+            <button type="button" id="btn-ask-ai" class="action-pill ask-main" disabled>Chiedi al Computer</button>
+            <button type="button" id="btn-unpin-vs" class="action-pill" style="flex:0 0 auto; display:none;">Sblocca</button>
+          </div>
+        </div>
+
+        <div class="metrics-legend">
+          <span class="leg-item"><i class="leg-line leg-cap"></i>cap (sx)</span>
+          <span class="leg-item"><i class="leg-line leg-base"></i>base (sx)</span>
+          <span class="leg-item"><i class="leg-line leg-asc"></i>asc (dx)</span>
+          <span class="leg-item"><i class="leg-line leg-x"></i>x (dx)</span>
+        </div>
+
+        <div id="questions-scroll" class="questions-scroll"></div>
+      </aside>
+
+      <!-- BARRA CENTRALE MOBILE -->
+      <div class="mobile-mid-bar">
+        <div class="mob-mid-info">
+          <div id="mob-q-text" class="mob-mid-q">Tocca una domanda sotto</div>
+          <div id="mob-q-counts" class="mob-mid-counts">SÌ 0 · NO 0</div>
+        </div>
+        <div class="mob-mid-btns">
+          <button type="button" id="mob-pin-btn" class="mob-btn" disabled>📌</button>
+          <button type="button" id="mob-act-a" class="mob-btn primary" disabled>SÌ</button>
+          <button type="button" id="mob-act-b" class="mob-btn" disabled>NO</button>
+        </div>
+      </div>
+
+      <!-- TABELLONE CARTE -->
+      <main id="board-pane" class="board-pane">
+        <!-- ARENA SUPERIORE 1 VS 1 -->
+        <div id="vs-top-arena" class="vs-top-arena">
+          <div class="vs-slot is-ai">
+            <div id="vs-ai-thumb" class="vs-slot-thumb">?</div>
+            <div class="vs-slot-meta">
+              <div class="vs-slot-kicker">Font del Computer</div>
+              <div id="vs-ai-name" class="vs-slot-name">Coperta</div>
+              <div id="vs-ai-sub" class="vs-slot-sub">PC residue: 40</div>
+            </div>
+          </div>
+
+          <div class="vs-slot is-human" id="vs-human-slot" style="cursor:pointer;" title="Ispeziona la tua font">
+            <div id="vs-hum-thumb" class="vs-slot-thumb">—</div>
+            <div class="vs-slot-meta">
+              <div class="vs-slot-kicker">La tua Font</div>
+              <div id="vs-hum-name" class="vs-slot-name">—</div>
+              <div id="vs-hum-sub" class="vs-slot-sub">Errori: 0</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- BARRA ESITO / PASSAGGIO TURNO -->
+        <div id="feedback-bar" class="feedback-bar">
+          <div id="fb-badge" class="fb-badge" style="background:var(--yes-solid);">SÌ</div>
+          <div class="fb-body">
+            <div id="fb-title" class="fb-title"></div>
+            <div id="fb-sub" class="fb-sub"></div>
+          </div>
+          <button type="button" id="fb-next-btn" class="action-pill ai-turn" style="flex:0 0 auto; display:none; padding:6px 12px;">Tocca al Computer →</button>
+          <button type="button" id="fb-close" class="modal-close" style="min-width:34px; min-height:34px;">✕</button>
+        </div>
+
+        <div id="board-grid" class="board-grid"></div>
+      </main>
+    </div>
+  </div>
+
+  <!-- MODALE SCHEDA INGRANDITA FONT -->
+  <div id="card-modal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <span id="cm-gender" class="badge badge-dark">Donna · Serif</span>
+          <span id="cm-family" class="badge badge-emerald" style="margin-left:4px;">Garalda</span>
+          <h2 id="cm-name" class="modal-title" style="margin-top:4px; font-weight:400; font-size:24px;">EB Garamond</h2>
+        </div>
+        <button type="button" id="cm-close" class="modal-close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:grid; grid-template-columns:168px 1fr; gap:14px; align-items:center;">
+          <div id="cm-portrait" class="portrait-lg"></div>
+          <div class="specimen-panel" id="cm-specimen-wrap">
+            <div id="cm-glifo" class="glifo-word modal-glifo">
+              <span class="metric-line line-asc"><span class="metric-tag right">asc</span></span>
+              <span class="metric-line line-cap"><span class="metric-tag left">cap</span></span>
+              <span class="metric-line line-x"><span class="metric-tag right">x</span></span>
+              <span class="metric-line line-base"><span class="metric-tag left">base</span></span>
+              <span class="baseline-strut"></span><span class="ch-G">G</span><span class="ch-l">l</span><span class="ch-i">i</span><span class="ch-f">f</span><span class="ch-o">o</span>
+            </div>
+            <div id="cm-diag" class="diag-strip modal-diag">
+              <span class="ch-A">A</span><span class="ch-Q">Q</span><span class="ch-a">a</span><span class="ch-g">g</span><span class="ch-s">s</span><span class="ch-3">3</span>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" id="cm-guess-btn" class="action-pill ask-main" style="min-height:46px; font-size:13px; display:none;">🎯 Indovina questa font</button>
+          <button type="button" id="cm-toggle-elim-btn" class="action-pill" style="min-height:46px; font-size:13px;">Escludi / Ripristina</button>
+          <button type="button" id="cm-done-btn" class="action-pill" style="min-height:46px; font-size:13px; flex:0 0 auto; padding:0 16px;">Chiudi</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALE SETUP 1 VS 1 -->
+  <div id="setup-modal" class="modal-overlay hidden">
+    <div class="modal-card wide">
+      <div class="modal-head">
+        <div>
+          <h2 class="modal-title">Modalità 1 vs 1 — Scegli la tua font segreta</h2>
+          <div style="font-size:12px; color:var(--muted); margin-top:2px;">Il Computer sceglierà una font segreta diversa e vi sfiderete un turno a testa.</div>
+        </div>
+        <button type="button" id="setup-random-btn" class="ctrl-btn primary">🎲 Scegli a caso e inizia subito</button>
+      </div>
+      <div class="modal-body">
+        <div id="setup-grid" class="setup-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALE TURNO DEL COMPUTER -->
+  <div id="ai-turn-modal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-head" style="background:var(--ai-bg); border-bottom-color:#D5CEFC;">
+        <div>
+          <span class="badge badge-ai">🟣 Turno del Computer</span>
+          <h2 class="modal-title" style="margin-top:4px;">Rispondi guardando la tua font</h2>
+        </div>
+        <button type="button" id="ai-local-metrics-btn" class="ctrl-btn">📏 Linee Metriche</button>
+      </div>
+      <div class="modal-body">
+        <div class="ai-question-box">
+          <div class="ai-q-label" id="ai-q-turn-label">Domanda del Computer</div>
+          <div class="ai-q-text" id="ai-q-text">—</div>
+        </div>
+
+        <div class="ai-secret-stage">
+          <div id="ai-secret-portrait" class="portrait-lg"></div>
+          <div style="min-width:0;">
+            <div style="font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted);">La tua font segreta</div>
+            <div id="ai-secret-name" style="font-size:24px; line-height:1.18; color:var(--ink); margin:3px 0 8px;">—</div>
+            <div id="ai-specimen-box" class="specimen-panel" style="padding:10px 6px;">
+              <div id="ai-glifo" class="glifo-word" style="font-size:38px; color:var(--ink);">
+                <span class="metric-line line-asc"><span class="metric-tag right">asc</span></span>
+                <span class="metric-line line-cap"><span class="metric-tag left">cap</span></span>
+                <span class="metric-line line-x"><span class="metric-tag right">x</span></span>
+                <span class="metric-line line-base"><span class="metric-tag left">base</span></span>
+                <span class="baseline-strut"></span><span class="ch-G">G</span><span class="ch-l">l</span><span class="ch-i">i</span><span class="ch-f">f</span><span class="ch-o">o</span>
+              </div>
+              <div id="ai-diag" class="diag-strip" style="font-size:18px;">
+                <span class="ch-A">A</span><span class="ch-Q">Q</span><span class="ch-a">a</span><span class="ch-g">g</span><span class="ch-s">s</span><span class="ch-3">3</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="ai-error-box" class="error-explain-box"></div>
+        <div id="ai-ok-box" class="ok-explain-box"></div>
+
+        <div id="ai-answer-buttons" class="yes-no-grid">
+          <button type="button" id="ai-ans-yes" class="btn-big-yes">SÌ</button>
+          <button type="button" id="ai-ans-no" class="btn-big-no">NO</button>
+        </div>
+
+        <button type="button" id="ai-continue-btn" class="action-pill ask-main" style="display:none; min-height:48px; font-size:14px;">Al mio turno →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALE FINE PARTITA -->
+  <div id="result-modal" class="modal-overlay hidden">
+    <div class="modal-card narrow">
+      <div id="rm-head" class="modal-head" style="background:var(--yes-solid); color:#FFFFFF;">
+        <h2 id="rm-title" class="modal-title" style="color:#FFFFFF;">🏆 Hai vinto!</h2>
+      </div>
+      <div class="modal-body" style="text-align:center;">
+        <div id="rm-sub" style="font-size:13px; color:var(--muted); line-height:1.45;"></div>
+        <div class="result-pair">
+          <div class="result-box">
+            <div style="font-size:10px; font-weight:800; text-transform:uppercase; color:var(--muted); margin-bottom:6px;">Font del Computer</div>
+            <div id="rm-pc-portrait" class="portrait-lg" style="max-width:128px; margin:0 auto;"></div>
+            <div id="rm-pc-name" style="font-size:17px; margin-top:8px;">—</div>
+          </div>
+          <div class="result-box">
+            <div style="font-size:10px; font-weight:800; text-transform:uppercase; color:var(--muted); margin-bottom:6px;">La tua Font</div>
+            <div id="rm-hum-portrait" class="portrait-lg" style="max-width:128px; margin:0 auto;"></div>
+            <div id="rm-hum-name" style="font-size:17px; margin-top:8px;">—</div>
+          </div>
+        </div>
+        <div id="rm-stats" style="font-size:12.5px; font-weight:600; color:var(--ink); background:var(--surface-soft); border:1px solid var(--border); border-radius:10px; padding:10px;"></div>
+        <button type="button" id="btn-copy-result" class="action-pill" style="min-height:46px; font-size:13.5px; border-color:var(--ai-accent); color:var(--ai-accent);">📋 Copia risultato e sfida gli amici</button>
+<button type="button" id="btn-play-again" class="action-pill ask-main" style="min-height:48px; font-size:14px;">↻ Gioca un'altra partita</button>      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. FAMIGLIE TIPOGRAFICHE & PALETTE DEDICATE (OZ / NEW YORKER / RISO)
+    // =========================================================================
+    const FAMILY_META = {
+      garalda:    { label: 'Garalda',       bgOZ: '#FFB703', swOZ: '#FF2E54', accentNY: '#D98A16', swNY: '#1B3B6F', riso: ['#F2B705', '#FF48B0', '#00A99D'] },
+      umanistica: { label: 'Umanistica',    bgOZ: '#FF8A5B', swOZ: '#1D3557', accentNY: '#D94136', swNY: '#0D7A5F', riso: ['#FF6C2F', '#00A95C', '#8142BE'] },
+      transiz:    { label: 'Transizionale', bgOZ: '#00C9B7', swOZ: '#1E3A8A', accentNY: '#0D7A5F', swNY: '#D94136', riso: ['#00A99D', '#FF48B0', '#FF6C2F'] },
+      didone:     { label: 'Didone',        bgOZ: '#FF2E54', swOZ: '#18181B', accentNY: '#E0528A', swNY: '#1B1B1E', riso: ['#FF48B0', '#F15060', '#3D5588'] },
+      slab:       { label: 'Slab Serif',    bgOZ: '#00A86B', swOZ: '#FF6B1A', accentNY: '#1F4FD8', swNY: '#D98A16', riso: ['#00A95C', '#FF6C2F', '#3D5588'] },
+      neogrot:    { label: 'Neo-Grottesco', bgOZ: '#3B82F6', swOZ: '#FFE600', accentNY: '#1F4FD8', swNY: '#D94136', riso: ['#3D5588', '#FF48B0', '#F2B705'] },
+      humsans:    { label: 'Sans Umanist.', bgOZ: '#FF7F11', swOZ: '#00A86B', accentNY: '#D98A16', swNY: '#2D5D7B', riso: ['#FF6C2F', '#00A95C', '#F15060'] },
+      condensed:  { label: 'Condensato',    bgOZ: '#FF3B5C', swOZ: '#FFE600', accentNY: '#D94136', swNY: '#1B1B1E', riso: ['#F15060', '#F2B705', '#00A99D'] },
+      geosans:    { label: 'Geometrico',    bgOZ: '#8B5CF6', swOZ: '#FF48B0', accentNY: '#7B39A8', swNY: '#E0528A', riso: ['#8142BE', '#00A99D', '#FF48B0'] },
+      rounded:    { label: 'Arrotondato',   bgOZ: '#E040FB', swOZ: '#00E5FF', accentNY: '#E0528A', swNY: '#0D7A5F', riso: ['#FF48B0', '#00A95C', '#F2B705'] },
+      tech:       { label: 'Tecno',         bgOZ: '#06B6D4', swOZ: '#FF6B1A', accentNY: '#2D5D7B', swNY: '#D98A16', riso: ['#00A99D', '#8142BE', '#F15060'] },
+      inktrap:    { label: 'Ink-Trap',      bgOZ: '#84CC16', swOZ: '#FF2E54', accentNY: '#0D7A5F', swNY: '#7B39A8', riso: ['#00A95C', '#FF48B0', '#3D5588'] }
+    };
+
+    const SKINS_OZ = ['#FFE2CE', '#F7C9A5', '#E9AE87', '#CF8B60', '#B06A42', '#8B4F30'];
+    const SKINS_NY = ['#FBF0E4', '#F7E3CE', '#E9C3A2', '#D8A67D', '#C0865B', '#9E6842'];
+    const HAIR_OZ  = ['#1C1917', '#C2410C', '#EAB308', '#7C2D12', '#9D174D', '#1E3A8A', '#065F46', '#6D28D9', '#CBD5E1', '#EA580C', '#BE123C', '#0F766E'];
+    const HAIR_NY  = ['#1B1B1E', '#D94136', '#1F4FD8', '#0D7A5F', '#D98A16', '#7B39A8', '#E0528A', '#2D5D7B', '#1B1B1E', '#D94136', '#1F4FD8', '#0D7A5F'];
+    const IRIS_COLORS = ['#242424', '#006E7F', '#28408E', '#6B2748', '#1E6B52'];
+
+    // =========================================================================
+    // 2. LE 40 GOOGLE FONTS (20 SERIF DONNE + 20 SANS-SERIF UOMINI, PESO 400)
+    // =========================================================================
+    const FONTS = [
+      // --- 20 SERIF (DONNE) ---
+      { name: 'EB Garamond', family: 'garalda', hairStyle: 'bun_high', hairIdx: 3, skinIdx: 0, beard: 'none', t: {
+        is_serif: true, x_low: true, x_high: false, asc_tall: true, width_narrow: false, width_wide: false,
+        contrast_low: false, contrast_extreme: false, stress_oblique: true,
+        serif_bracketed: true, serif_wedge: false, serif_hairline: false, serif_slab: false,
+        term_goccia: true, term_bottone: false, oldstyle_nums: true, q_long: true, dot_square: false,
+        rounded: false, o_circular: false, o_squircle: false, double_both: false, single_both: false,
+        apertures_wide: true, ink_traps: false
+      }},
+      { name: 'Cormorant Garamond', family: 'garalda', hairStyle: 'braid_crown', hairIdx: 8, skinIdx: 0, beard: 'none', t: {
+        is_serif: true, x_low: true, x_high: false, asc_tall: true, width_narrow: true, width_wide: false,
+        contrast_low: false, contrast_extreme: true, stress_oblique: true,
+        serif_bracketed: false, serif_wedge: true, serif_hairline: false, serif_slab: false,
+        term_goccia: true, term_bottone: false, oldstyle_nums: false, q_long: true, dot_square: false,
+        rounded: false, o_circular: false, o_squircle: false, double_both: false, single_both: false,
+        apertures_wide: true, ink_traps: false
+      }},
+      { name: 'Crimson Pro', family: 'garalda', hairStyle: 'half_up', hairIdx: 5, skinIdx: 1, beard: 'none', t: {
+        is_serif: true, x_low: true, x_high: false, asc_tall: true, width_narrow: false, width_wide: false,
+        contrast_low: false, contrast_extreme: false, stress_oblique: true,
+        serif_bracketed: true, serif_wedge: false, serif_hairline: false, serif_slab: false,
+        term_goccia: true, term_bottone: false, oldstyle_nums: false, q_long: true, dot_square: false,
+        rounded: false, o_circular: false, o_squircle: false, double_both: false, single_both: false,
+        apertures_wide: true, ink_traps: false
+      }},
+      { name: 'Alegreya', family: 'umanistica', hairStyle: 'waves_long', hairIdx: 1, skinIdx: 1, beard: 'none', t: {
+        is_serif: true, x_low: false, x_high: false, asc_tall: true, width_narrow: false, width_wide: false,
+        contrast_low: false, contrast_extreme: false, stress_oblique: true,
+        serif_bracketed: false, serif_wedge: true, serif_hairline: false, serif_slab: false,
+        term_goccia: false, term_bottone: false, oldstyle_nums: true, q_long: true, dot_square: false,
+        rounded: false, o_circular: false, o_squircle: false, double_both: false, single_both: false,
+        apertures_wide: true, ink_traps: false
+      }},
+      { name: 'Fraunces', family: 'umanistica', hairStyle: 'afro_big', hairIdx: 9, skinIdx: 4, beard: 'none', t: {
+        is_serif: true, x_low: false, x_high: false, asc_tall: false, width_narrow: false, width_wide: false,
+        contrast_low: false, contrast_extreme: false, stress_oblique: true,
+        serif_bracketed: true, serif_wedge: false, serif_hairline: false, serif_slab: false,
+        term_goccia: true, term_bottone: false, oldstyle_nums: true, q_long: true, dot_square: false,
+        rounded: false, o_circular: false, o_squircle: false, double_both: false, single_both: false,
+        apertures_wide: true, ink_traps: false
+      }},
+      { name: 'Libre Baskerville', family: 'transiz', hairStyle: 'bob_sym', hairIdx: 5, skinIdx: 0, beard: 'none', t: {
+        is_serif: true, x_low: false, x_high: false, asc_tall: false, width_narrow: false, width_wide: true,
+        contrast_low: false, contrast_extreme: true, stress_oblique: false,
+        serif_bracketed: true, serif_wedge: false, serif_hairline: false, serif_slab: false,
+        term_goccia: false, term_bottone: true, oldstyle_nums: false, q_long: false, dot_square: false,
+        rounded: false, o_circular: false, o_squircle: false, double_both: false, single_both: false,
+        apertures_wide: false, ink_traps: false
+      }},
+      { name: 'Source Serif 4', family: 'transiz', hairStyle: 'pixie_asym', hairIdx: 2, skinIdx: 1, beard: 'none', t: {
+        is_serif: true, x_low: false, x_high: false, asc_tall: false, width_narrow: false, width_wide: false,
+        contrast_low: false, contrast_extreme: false, stress_oblique: false,
+        serif_bracketed: true, serif_wedge: false, serif_hairline: false, serif_slab: false,
+        term_goccia: false, term_bottone: false, oldstyle_nums: false, q_long: false, dot_square: false,
+        rounded: false, o_circular: false, o_squircle: false, double_both: false, single_both: false,
+        apertures_wide: true, ink_traps: false
+      }},
+      { name: 'Merriweather', family: 'transiz', hairStyle: 'side_pony', hairIdx: 6, skinIdx: 3, beard: 'none', t: {
+        is_serif: true, x_low: false, x_high: true, asc_tall: true, width_narrow: false, width_wide: true,
+        contrast_low: false, contrast_extreme: false, stress_oblique: false,
+        serif_bracketed: true, serif_wedge: false, serif_hairline: false, serif_slab: false,
+        term_goccia: false, term_bottone: false, oldstyle_nums: false, q_long: false, dot_square: false,
+        rounded: false, o_circular: false, o_squircle: false, double_both: false, single_both: false,
+        apertures_wide: true, ink_traps: false
+      }},
+      { name: 'Lora', family: 'transiz', hairStyle: 'bob_70s', hairIdx: 4, skinIdx: 2, beard: 'none', t: {
+        is_serif: true, x_low: false, x_high: true, asc_tall: false, width_narrow: false, width_wide: false,
+        contrast_low: false, contrast_extreme: false, stress_oblique: true,
+        serif_bracketed: true, serif_wedge: false, serif_hairline: false, serif_slab: false,
+        term_goccia: true, term_bottone: false, oldstyle_nums: false, q_long: false, dot_square: false,
+        rounded: false, o_circular: false, o_squircle: false, double_both: false, single_both: false,
+        apertures_wide: true, ink_traps: false
+      }},
+      { name: 'Spectral', family: 'transiz', hairStyle: 'half_up', hairIdx: 0, skinIdx: 1, beard: 'none', t: {
+        is_serif: true, x_low: false, x_high: false, asc_tall: false, width_narrow: false, width_wide: false,
+        contrast_low: false, contrast_extreme: false, stress_oblique: true,
+        serif_bracketed: true, serif_wedge: false, serif_hairline: false, serif_slab: false,
+        term_goccia: true, term_bottone: false, oldstyle_nums: false, q_long: true, dot_square: false,
+        rounded: false, o_circular: false, o_squircle: false, double_both: false, single_both: false,
+        apertures_wide: true, ink_traps: false
+      }},
+      { name: 'PT Serif', family: 'transiz', hairStyle: 'bangs_straight', hairIdx: 0, skinIdx: 0, beard: 'none', t: {
+        is_serif: true, x_low: false, x_high: false, asc_tall: false, width_narrow: false, width_wide: false,
+        contrast_low: false, contrast_extreme: false, stress_oblique: false,
+        serif_bracketed: true, serif_wedge: false, serif_hairline: false, serif_slab: false,
+        term_goccia: false, term_bottone: true, oldstyle_nums: false, q_long: true, dot_square: false,
+        rounded: false, o_circular: false, o_squircle: false, double_both: false, single_both: false,
+        apertures_wide: false, ink_traps: false
+      }},
+      { name: 'Cardo', family: 'garalda', hairStyle: 'bun_high', hairIdx: 11, skinIdx: 0, beard: 'none', t: {
+        is_serif: true, x_low: true, x_high: false, asc_tall: true, width_narrow: false, width_wide: false,
+        contrast_low: false, contrast_extreme: false, stress_oblique: true,
+        serif_bracketed: false, serif_wedge: true, serif_hairline: false, serif_slab: false,
+        term_goccia: false, term_bottone: false, oldstyle_nums: false, q_long: true, dot_square: false,
+        rounded: false, o_circular: false, o_squircle: false, double_both: false, single_both: false,
+        apertures_wide: true, ink_traps: false
+      }},
+      { name: 'Bodoni Moda', family: 'didone', hairStyle: 'double_buns', hairIdx: 0, skinIdx: 0, beard: 'none', t: {
+        is_serif: true, x_low: false, x_high: false, asc_tall: false, width_narrow: false, width_wide: false,
+        contrast_low: false, contrast_extreme: true, stress_oblique: false,
+        serif_bracketed: false, serif_wedge: false, serif_hairline: true, serif_slab: false,
+        term_goccia: false, term_bottone: true, oldstyle_nums: false, q_long: false, dot_square: false,
+        rounded: false, o_circular: false, o_squircle: false, double_both: false, single_both: false,
+        apertures_wide: false, ink_traps: false
+      }},
+      { name: 'Playfair Display', family: 'didone', hairStyle: 'short_wavy', hairIdx: 10, skinIdx: 2, beard: 'none', t: {
+        is_serif: true, x_low: false, x_high: true, asc_tall: false, width_narrow: false, width_wide: false,
+        contrast_low: false, contrast_extreme: true, stress_oblique: false,
+        serif_bracketed: false, serif_wedge: false, serif_hairline: true, serif_slab: false,
+        term_goccia: false, term_bottone: true, oldstyle_nums: false, q_long: false, dot_square: false,
+        rounded: false, o_circular: false, o_squircle: false, double_both: false, single_both: false,
+        apertures_wide: false, ink_traps: false
+      }},
+      { name: 'Abril Fatface', family: 'didone', hairStyle: 'afro_big', hairIdx: 7, skinIdx: 5, beard: 'none', t: {
+        is_serif: true, x_low: false, x_high: true, asc_tall: false, width_narrow: false, width_wide: true,
+        contrast_low: false, contrast_extreme: true, stress_oblique: false,
+        serif_bracketed: false, serif_wedge: false, serif_hairline: true, serif_slab: false,
+        term_goccia: false, term_bottone: true, oldstyle_nums: false, q_long: false, dot_square: false,
+        rounded: false, o_circular: false, o_squircle: false, double_both: false, single_both: false,
+        apertures_wide: false, ink_traps: false
+      }},
+      { name: 'Prata', family: 'didone', hairStyle: 'bob_sym', hairIdx: 4, skinIdx: 1, beard: 'none', t: {
+        is_serif: true, x_low: false, x_high: false, asc_tall: false, width_narrow: false, width_wide: true,
+        contrast_low: false, contrast_extreme: true, stress_oblique: false,
+        serif_bracketed: false, serif_wedge: false, serif_hairline: true, serif_slab: false,
+        term_goccia: false, term_bottone: true, oldstyle_nums: false, q_long: true, dot_square: false,
+        rounded: false, o_circular: false, o_squircle: false, double_both: false, single_both: false,
+        apertures_wide: false, ink_traps: false
+      }},
+      { name: 'Arvo', family: 'slab', hairStyle: 'bob_sym', hairIdx: 1, skinIdx: 0, beard: 'none', t: {
+        is_serif: true, x_low: false, x_high: false, asc_tall: false, width_narrow: false, width_wide: true,
+        contrast_low: true, contrast_extreme: false, stress_oblique: false,
+        serif_bracketed: false, serif_wedge: false, serif_hairline: false, serif_slab: true,
+        term_goccia: false, term_bottone: false, oldstyle_nums: false, q_long: false, dot_square: true,
+        rounded: false, o_circular: false, o_squircle: false, double_both: false, single_both: false,
+        apertures_wide: false, ink_traps: false
+      }},
+      { name: 'Roboto Slab', family: 'slab', hairStyle: 'bangs_straight', hairIdx: 5, skinIdx: 3, beard: 'none', t: {
+        is_serif: true, x_low: false, x_high: true, asc_tall: false, width_narrow: false, width_wide: false,
+        contrast_low: true, contrast_extreme: false, stress_oblique: false,
+        serif_bracketed: false, serif_wedge: false, serif_hairline: false, serif_slab: true,
+        term_goccia: false, term_bottone: false, oldstyle_nums: false, q_long: false, dot_square: true,
+        rounded: false, o_circular: false, o_squircle: false, double_both: false, single_both: false,
+        apertures_wide: true, ink_traps: false
+      }},
+      { name: 'Zilla Slab', family: 'slab', hairStyle: 'pixie_asym', hairIdx: 9, skinIdx: 1, beard: 'none', t: {
+        is_serif: true, x_low: false, x_high: true, asc_tall: false, width_narrow: false, width_wide: false,
+        contrast_low: true, contrast_extreme: false, stress_oblique: false,
+        serif_bracketed: true, serif_wedge: false, serif_hairline: false, serif_slab: true,
+        term_goccia: false, term_bottone: false, oldstyle_nums: false, q_long: false, dot_square: true,
+        rounded: false, o_circular: false, o_squircle: false, double_both: false, single_both: false,
+        apertures_wide: true, ink_traps: false
+      }},
+      { name: 'Bitter', family: 'slab', hairStyle: 'half_up', hairIdx: 2, skinIdx: 2, beard: 'none', t: {
+        is_serif: true, x_low: false, x_high: true, asc_tall: false, width_narrow: false, width_wide: true,
+        contrast_low: true, contrast_extreme: false, stress_oblique: false,
+        serif_bracketed: false, serif_wedge: false, serif_hairline: false, serif_slab: true,
+        term_goccia: false, term_bottone: false, oldstyle_nums: false, q_long: false, dot_square: true,
+        rounded: false, o_circular: false, o_squircle: false, double_both: false, single_both: false,
+        apertures_wide: true, ink_traps: false
+      }},
+
+      // --- 20 SANS-SERIF (UOMINI) ---
+      { name: 'Inter', family: 'neogrot', hairStyle: 'side_part', hairIdx: 0, skinIdx: 0, beard: 'stubble', t: {
+        is_serif: false, x_low: false, x_high: true, asc_tall: false, width_narrow: false, width_wide: false,
+        contrast_low: true, contrast_extreme: false, stress_oblique: false,
+        serif_bracketed: false, serif_wedge: false, serif_hairline: false, serif_slab: false,
+        term_goccia: false, term_bottone: false, oldstyle_nums: false, q_long: false, dot_square: false,
+        rounded: false, o_circular: false, o_squircle: false, double_both: false, single_both: false,
+        apertures_wide: false, ink_traps: false
+      }},
+      { name: 'Roboto', family: 'neogrot', hairStyle: 'buzz', hairIdx: 5, skinIdx: 2, beard: 'mustache_thin', t: {
+        is_serif: false, x_low: false, x_high: true, asc_tall: false, width_narrow: false, width_wide: false,
+        contrast_low: true, contrast_extreme: false, stress_oblique: false,
+        serif_bracketed: false, serif_wedge: false, serif_hairline: false, serif_slab: false,
+        term_goccia: false, term_bottone: false, oldstyle_nums: false, q_long: false, dot_square: true,
+        rounded: false, o_circular: false, o_squircle: false, double_both: false, single_both: false,
+        apertures_wide: true, ink_traps: false
+      }},
+      { name: 'Work Sans', family: 'neogrot', hairStyle: 'bowl_geo', hairIdx: 7, skinIdx: 0, beard: 'none', t: {
+        is_serif: false, x_low: false, x_high: true, asc_tall: false, width_narrow: false, width_wide: true,
+        contrast_low: true, contrast_extreme: false, stress_oblique: false,
+        serif_bracketed: false, serif_wedge: false, serif_hairline: false, serif_slab: false,
+        term_goccia: false, term_bottone: false, oldstyle_nums: false, q_long: false, dot_square: false,
+        rounded: false, o_circular: false, o_squircle: false, double_both: false, single_both: false,
+        apertures_wide: true, ink_traps: false
+      }},
+      { name: 'DM Sans', family: 'neogrot', hairStyle: 'med_fringe', hairIdx: 4, skinIdx: 1, beard: 'none', t: {
+        is_serif: false, x_low: false, x_high: true, asc_tall: false, width_narrow: false, width_wide: false,
+        contrast_low: true, contrast_extreme: false, stress_oblique: false,
+        serif_bracketed: false, serif_wedge: false, serif_hairline: false, serif_slab: false,
+        term_goccia: false, term_bottone: false, oldstyle_nums: false, q_long: false, dot_square: false,
+        rounded: false, o_circular: true, o_squircle: false, double_both: false, single_both: false,
+        apertures_wide: false, ink_traps: false
+      }},
+      { name: 'Public Sans', family: 'neogrot', hairStyle: 'receding', hairIdx: 0, skinIdx: 2, beard: 'beard_short', t: {
+        is_serif: false, x_low: false, x_high: true, asc_tall: true, width_narrow: false, width_wide: false,
+        contrast_low: true, contrast_extreme: false, stress_oblique: false,
+        serif_bracketed: false, serif_wedge: false, serif_hairline: false, serif_slab: false,
+        term_goccia: false, term_bottone: false, oldstyle_nums: false, q_long: false, dot_square: false,
+        rounded: false, o_circular: false, o_squircle: false, double_both: false, single_both: false,
+        apertures_wide: false, ink_traps: false
+      }},
+      { name: 'Open Sans', family: 'humsans', hairStyle: 'med_fringe', hairIdx: 3, skinIdx: 1, beard: 'beard_full', t: {
+        is_serif: false, x_low: false, x_high: true, asc_tall: false, width_narrow: false, width_wide: false,
+        contrast_low: true, contrast_extreme: false, stress_oblique: false,
+        serif_bracketed: false, serif_wedge: false, serif_hairline: false, serif_slab: false,
+        term_goccia: false, term_bottone: false, oldstyle_nums: false, q_long: false, dot_square: false,
+        rounded: false, o_circular: false, o_squircle: false, double_both: true, single_both: false,
+        apertures_wide: true, ink_traps: false
+      }},
+      { name: 'Fira Sans', family: 'humsans', hairStyle: 'slick_back', hairIdx: 11, skinIdx: 0, beard: 'beard_short', t: {
+        is_serif: false, x_low: false, x_high: true, asc_tall: true, width_narrow: false, width_wide: false,
+        contrast_low: true, contrast_extreme: false, stress_oblique: false,
+        serif_bracketed: false, serif_wedge: false, serif_hairline: false, serif_slab: false,
+        term_goccia: false, term_bottone: false, oldstyle_nums: false, q_long: false, dot_square: false,
+        rounded: false, o_circular: false, o_squircle: false, double_both: true, single_both: false,
+        apertures_wide: true, ink_traps: false
+      }},
+      { name: 'Source Sans 3', family: 'humsans', hairStyle: 'side_part', hairIdx: 6, skinIdx: 0, beard: 'none', t: {
+        is_serif: false, x_low: false, x_high: true, asc_tall: false, width_narrow: true, width_wide: false,
+        contrast_low: true, contrast_extreme: false, stress_oblique: false,
+        serif_bracketed: false, serif_wedge: false, serif_hairline: false, serif_slab: false,
+        term_goccia: false, term_bottone: false, oldstyle_nums: false, q_long: false, dot_square: false,
+        rounded: false, o_circular: false, o_squircle: false, double_both: false, single_both: false,
+        apertures_wide: true, ink_traps: false
+      }},
+      { name: 'Lato', family: 'humsans', hairStyle: 'curls_geo', hairIdx: 2, skinIdx: 1, beard: 'stubble', t: {
+        is_serif: false, x_low: false, x_high: false, asc_tall: false, width_narrow: false, width_wide: false,
+        contrast_low: true, contrast_extreme: false, stress_oblique: false,
+        serif_bracketed: false, serif_wedge: false, serif_hairline: false, serif_slab: false,
+        term_goccia: false, term_bottone: false, oldstyle_nums: false, q_long: false, dot_square: false,
+        rounded: false, o_circular: false, o_squircle: false, double_both: false, single_both: false,
+        apertures_wide: true, ink_traps: false
+      }},
+      { name: 'Oswald', family: 'condensed', hairStyle: 'pompadour', hairIdx: 0, skinIdx: 0, beard: 'mustache_thin', t: {
+        is_serif: false, x_low: false, x_high: true, asc_tall: false, width_narrow: true, width_wide: false,
+        contrast_low: true, contrast_extreme: false, stress_oblique: false,
+        serif_bracketed: false, serif_wedge: false, serif_hairline: false, serif_slab: false,
+        term_goccia: false, term_bottone: false, oldstyle_nums: false, q_long: false, dot_square: true,
+        rounded: false, o_circular: false, o_squircle: false, double_both: false, single_both: false,
+        apertures_wide: false, ink_traps: false
+      }},
+      { name: 'Barlow', family: 'condensed', hairStyle: 'buzz', hairIdx: 6, skinIdx: 3, beard: 'none', t: {
+        is_serif: false, x_low: false, x_high: true, asc_tall: false, width_narrow: true, width_wide: false,
+        contrast_low: true, contrast_extreme: false, stress_oblique: false,
+        serif_bracketed: false, serif_wedge: false, serif_hairline: false, serif_slab: false,
+        term_goccia: false, term_bottone: false, oldstyle_nums: false, q_long: false, dot_square: true,
+        rounded: false, o_circular: false, o_squircle: true, double_both: false, single_both: false,
+        apertures_wide: true, ink_traps: false
+      }},
+      { name: 'Montserrat', family: 'geosans', hairStyle: 'bowl_geo', hairIdx: 7, skinIdx: 1, beard: 'goatee', t: {
+        is_serif: false, x_low: false, x_high: false, asc_tall: false, width_narrow: false, width_wide: true,
+        contrast_low: true, contrast_extreme: false, stress_oblique: false,
+        serif_bracketed: false, serif_wedge: false, serif_hairline: false, serif_slab: false,
+        term_goccia: false, term_bottone: false, oldstyle_nums: false, q_long: false, dot_square: false,
+        rounded: false, o_circular: true, o_squircle: false, double_both: false, single_both: false,
+        apertures_wide: false, ink_traps: false
+      }},
+      { name: 'Josefin Sans', family: 'geosans', hairStyle: 'side_part', hairIdx: 2, skinIdx: 0, beard: 'none', t: {
+        is_serif: false, x_low: true, x_high: false, asc_tall: true, width_narrow: false, width_wide: false,
+        contrast_low: true, contrast_extreme: false, stress_oblique: false,
+        serif_bracketed: false, serif_wedge: false, serif_hairline: false, serif_slab: false,
+        term_goccia: false, term_bottone: false, oldstyle_nums: false, q_long: false, dot_square: false,
+        rounded: false, o_circular: true, o_squircle: false, double_both: false, single_both: true,
+        apertures_wide: true, ink_traps: false
+      }},
+      { name: 'Jost', family: 'geosans', hairStyle: 'receding', hairIdx: 0, skinIdx: 2, beard: 'none', t: {
+        is_serif: false, x_low: false, x_high: false, asc_tall: false, width_narrow: false, width_wide: false,
+        contrast_low: true, contrast_extreme: false, stress_oblique: false,
+        serif_bracketed: false, serif_wedge: false, serif_hairline: false, serif_slab: false,
+        term_goccia: false, term_bottone: false, oldstyle_nums: false, q_long: false, dot_square: false,
+        rounded: false, o_circular: true, o_squircle: false, double_both: false, single_both: true,
+        apertures_wide: true, ink_traps: false
+      }},
+      { name: 'Poppins', family: 'geosans', hairStyle: 'afro_short', hairIdx: 9, skinIdx: 5, beard: 'none', t: {
+        is_serif: false, x_low: false, x_high: true, asc_tall: false, width_narrow: false, width_wide: true,
+        contrast_low: true, contrast_extreme: false, stress_oblique: false,
+        serif_bracketed: false, serif_wedge: false, serif_hairline: false, serif_slab: false,
+        term_goccia: false, term_bottone: false, oldstyle_nums: false, q_long: false, dot_square: false,
+        rounded: false, o_circular: true, o_squircle: false, double_both: false, single_both: true,
+        apertures_wide: false, ink_traps: false
+      }},
+      { name: 'Raleway', family: 'geosans', hairStyle: 'messy_mod', hairIdx: 8, skinIdx: 0, beard: 'mustache_thin', t: {
+        is_serif: false, x_low: false, x_high: false, asc_tall: true, width_narrow: false, width_wide: false,
+        contrast_low: true, contrast_extreme: false, stress_oblique: false,
+        serif_bracketed: false, serif_wedge: false, serif_hairline: false, serif_slab: false,
+        term_goccia: false, term_bottone: false, oldstyle_nums: true, q_long: true, dot_square: false,
+        rounded: false, o_circular: true, o_squircle: false, double_both: false, single_both: false,
+        apertures_wide: true, ink_traps: false
+      }},
+      { name: 'Nunito', family: 'rounded', hairStyle: 'curls_geo', hairIdx: 1, skinIdx: 1, beard: 'beard_short', t: {
+        is_serif: false, x_low: false, x_high: false, asc_tall: false, width_narrow: false, width_wide: false,
+        contrast_low: true, contrast_extreme: false, stress_oblique: false,
+        serif_bracketed: false, serif_wedge: false, serif_hairline: false, serif_slab: false,
+        term_goccia: false, term_bottone: false, oldstyle_nums: false, q_long: false, dot_square: false,
+        rounded: true, o_circular: false, o_squircle: false, double_both: false, single_both: false,
+        apertures_wide: true, ink_traps: false
+      }},
+      { name: 'Quicksand', family: 'rounded', hairStyle: 'messy_mod', hairIdx: 2, skinIdx: 0, beard: 'none', t: {
+        is_serif: false, x_low: false, x_high: false, asc_tall: false, width_narrow: false, width_wide: false,
+        contrast_low: true, contrast_extreme: false, stress_oblique: false,
+        serif_bracketed: false, serif_wedge: false, serif_hairline: false, serif_slab: false,
+        term_goccia: false, term_bottone: false, oldstyle_nums: false, q_long: false, dot_square: false,
+        rounded: true, o_circular: true, o_squircle: false, double_both: false, single_both: true,
+        apertures_wide: true, ink_traps: false
+      }},
+      { name: 'Space Grotesk', family: 'inktrap', hairStyle: 'undercut_ink', hairIdx: 0, skinIdx: 0, beard: 'goatee', t: {
+        is_serif: false, x_low: false, x_high: true, asc_tall: false, width_narrow: false, width_wide: false,
+        contrast_low: true, contrast_extreme: false, stress_oblique: false,
+        serif_bracketed: false, serif_wedge: false, serif_hairline: false, serif_slab: false,
+        term_goccia: false, term_bottone: false, oldstyle_nums: false, q_long: false, dot_square: false,
+        rounded: false, o_circular: false, o_squircle: false, double_both: false, single_both: false,
+        apertures_wide: false, ink_traps: true
+      }},
+      { name: 'Exo 2', family: 'tech', hairStyle: 'slick_back', hairIdx: 7, skinIdx: 1, beard: 'mustache_thin', t: {
+        is_serif: false, x_low: false, x_high: true, asc_tall: false, width_narrow: false, width_wide: false,
+        contrast_low: true, contrast_extreme: false, stress_oblique: false,
+        serif_bracketed: false, serif_wedge: false, serif_hairline: false, serif_slab: false,
+        term_goccia: false, term_bottone: false, oldstyle_nums: false, q_long: false, dot_square: true,
+        rounded: false, o_circular: false, o_squircle: true, double_both: false, single_both: false,
+        apertures_wide: false, ink_traps: false
+      }}
+    ];
+
+    // =========================================================================
+    // 3. ALBERO DOMANDE + SPIEGAZIONI DIDATTICHE
+    // =========================================================================
+    const QUESTIONS = [
+      { id: 'is_serif', group: 'step1', groupLabel: 'Step 1 — Bivio Principale', text: 'Ha le grazie (Serif)?', hl: 'hl-serif',
+        yesExp: 'ha le grazie (terminazioni decorative alla base e in cima alle aste di G, l, f, A).',
+        noExp: 'è un carattere Sans-serif (senza grazie): le terminazioni di l, f e A sono nette e prive di piedi.' },
+      { id: 'x_low', group: 'common', groupLabel: 'Proporzioni & Forma', text: 'Ha occhio medio (x-height) basso?', hl: 'hl-xsize',
+        yesExp: 'ha un occhio medio (x-height) basso: la linea blu delle minuscole è sensibilmente lontana dalla linea cap.',
+        noExp: 'non ha un occhio medio basso: le minuscole in Glifo sono medie o grandi rispetto alla G maiuscola.' },
+      { id: 'x_high', group: 'common', groupLabel: 'Proporzioni & Forma', text: 'Ha occhio medio (x-height) alto?', hl: 'hl-xsize',
+        yesExp: 'ha un occhio medio (x-height) alto: i, o e a arrivano molto vicino alla linea cap.',
+        noExp: 'non ha un occhio medio particolarmente alto rispetto alla G maiuscola.' },
+      { id: 'asc_tall', group: 'common', groupLabel: 'Proporzioni & Forma', text: 'Gli ascendenti superano chiaramente le maiuscole?', hl: 'hl-asc',
+        yesExp: 'ha ascendenti slanciati: in Glifo le aste di l e f salgono oltre la linea cap.',
+        noExp: 'ha ascendenti contenuti, quasi allineati o vicini alla linea delle maiuscole.' },
+      { id: 'width_narrow', group: 'common', groupLabel: 'Proporzioni & Forma', text: 'È un carattere stretto / condensato?', hl: 'hl-width',
+        yesExp: 'ha una caccia stretta: le lettere di Glifo sono compresse orizzontalmente.',
+        noExp: 'ha una proporzione normale o larga, non condensata.' },
+      { id: 'width_wide', group: 'common', groupLabel: 'Proporzioni & Forma', text: 'È un carattere largo / esteso?', hl: 'hl-width',
+        yesExp: 'ha una caccia ampia: le lettere in Glifo occupano molto spazio orizzontale.',
+        noExp: 'ha una caccia normale o stretta, non estesa.' },
+      { id: 'contrast_low', group: 'common', groupLabel: 'Proporzioni & Forma', text: 'Ha contrasto basso / monolineare?', hl: 'hl-contrast',
+        yesExp: 'ha contrasto minimo o assente: aste verticali e tratti orizzontali hanno quasi lo stesso spessore.',
+        noExp: 'presenta un contrasto visibile tra aste spesse e tratti sottili (osserva G e o).' },
+      { id: 'dot_square', group: 'common', groupLabel: 'Proporzioni & Forma', text: 'Il puntino della "i" è quadrato / rettangolare?', hl: 'hl-idot',
+        yesExp: 'ha il puntino della "i" in Glifo nettamente quadrato o squadrato.',
+        noExp: 'ha il puntino della "i" in Glifo rotondo o ovale, non quadrato.' },
+      { id: 'apertures_wide', group: 'common', groupLabel: 'Proporzioni & Forma', text: 'Ha aperture ampie (guarda a, s)?', hl: 'hl-eye',
+        yesExp: 'ha aperture ariose e aperte nelle curve di a e s.',
+        noExp: 'ha aperture più chiuse e raccolte nelle curve di a e s.' },
+      { id: 'contrast_extreme', group: 'serif', groupLabel: 'Specifiche Serif', text: 'Ha contrasto estremo (filetti sottilissimi)?', hl: 'hl-contrast',
+        yesExp: 'ha contrasto altissimo: guarda il divario netto tra le aste spesse e i filetti sottilissimi di G e o.',
+        noExp: 'non ha contrasto estremo: i suoi filetti sono ben leggibili e modulati.' },
+      { id: 'stress_oblique', group: 'serif', groupLabel: 'Specifiche Serif', text: 'Ha asse inclinato / stress obliquo nella "o"?', hl: 'hl-axis',
+        yesExp: 'ha un asse calligrafico obliquo: la parte più sottile della "o" è leggermente ruotata.',
+        noExp: 'ha asse verticale nella "o": i punti sottili stanno esattamente in alto e in basso.' },
+      { id: 'serif_bracketed', group: 'serif', groupLabel: 'Specifiche Serif', text: 'Ha grazie raccordate (a mensola)?', hl: 'hl-serif',
+        yesExp: 'ha grazie raccordate con una curva morbida tra asta verticale e piede (osserva l e A).',
+        noExp: 'non ha raccordo morbido a mensola tra asta e grazia.' },
+      { id: 'serif_wedge', group: 'serif', groupLabel: 'Specifiche Serif', text: 'Ha grazie a cuneo / triangolari?', hl: 'hl-serif',
+        yesExp: 'ha grazie triangolari/svasate a cuneo sulle aste di l e A.',
+        noExp: 'non presenta grazie a cuneo.' },
+      { id: 'serif_hairline', group: 'serif', groupLabel: 'Specifiche Serif', text: 'Ha grazie filiformi (Didone)?', hl: 'hl-serif',
+        yesExp: 'ha grazie sottilissime e nette tipiche dei Didone (Bodoni, Playfair, Abril, Prata).',
+        noExp: 'non ha grazie filiformi da Didone.' },
+      { id: 'serif_slab', group: 'serif', groupLabel: 'Specifiche Serif', text: 'Ha grazie spesse egiziane (Slab)?', hl: 'hl-serif',
+        yesExp: 'ha grazie massicce e squadrate tipiche degli Slab Serif.',
+        noExp: 'non è uno Slab Serif.' },
+      { id: 'term_goccia', group: 'serif', groupLabel: 'Specifiche Serif', text: 'Ha terminali a goccia (guarda "f" e "a")?', hl: 'hl-term',
+        yesExp: 'mostra terminali calligrafici a goccia sulla sommità della "f" o della "a".',
+        noExp: 'non ha terminali a goccia.' },
+      { id: 'term_bottone', group: 'serif', groupLabel: 'Specifiche Serif', text: 'Ha terminali a bottone / sfera (guarda "f" e "a")?', hl: 'hl-term',
+        yesExp: 'mostra terminali circolari a bottone sulla "f" o sulla "a".',
+        noExp: 'non ha terminali a bottone/sfera.' },
+      { id: 'oldstyle_nums', group: 'common', groupLabel: 'Proporzioni & Forma', text: 'Ha cifre elzeviriane (il "3" scende)?', hl: 'hl-oldstyle',
+        yesExp: 'ha cifre elzeviriane di default: osserva il numero 3 in AQags3, scende sotto la linea di base.',
+        noExp: 'non ha cifre elzeviriane: osserva il numero 3 in AQags3, poggia interamente sulla linea di base.' },
+      { id: 'q_long', group: 'common', groupLabel: 'Proporzioni & Forma', text: 'La "Q" ha una coda lunga ed espressiva?', hl: 'hl-q',
+        yesExp: 'ha una "Q" dalla coda slanciata ed evidente in AQags3.',
+        noExp: 'ha una "Q" con coda corta o contenuta.' },
+      { id: 'double_both', group: 'sans', groupLabel: 'Specifiche Sans-serif', text: 'Sia "a" che "g" sono a 2 piani?', hl: 'hl-storeys',
+        yesExp: 'ha sia la "a" che la "g" costruite a 2 piani in AQags3.',
+        noExp: 'non ha entrambe a 2 piani: osserva la "g" in AQags3, è a un solo piano.' },
+      { id: 'single_both', group: 'sans', groupLabel: 'Specifiche Sans-serif', text: 'Sia "a" che "g" sono a 1 piano?', hl: 'hl-storeys',
+        yesExp: 'ha sia la "a" che la "g" semplificate a 1 solo piano in AQags3.',
+        noExp: 'non ha entrambe a 1 piano: la "a" in AQags3 è a 2 piani.' },
+      { id: 'o_circular', group: 'sans', groupLabel: 'Specifiche Sans-serif', text: 'La "o" è quasi un cerchio perfetto?', hl: 'hl-eye',
+        yesExp: 'ha un occhiello "o" fortemente geometrico e circolare.',
+        noExp: 'ha una "o" ovale o squadrata, non circolare.' },
+      { id: 'o_squircle', group: 'sans', groupLabel: 'Specifiche Sans-serif', text: 'La "o" è squadrata / superellittica (tecno)?', hl: 'hl-eye',
+        yesExp: 'ha una "o" dai fianchi appiattiti tipica dei caratteri tecno.',
+        noExp: 'ha una "o" curva/ovale o circolare, non squadrata.' },
+      { id: 'rounded', group: 'sans', groupLabel: 'Specifiche Sans-serif', text: 'Ha terminali arrotondati a salsiccia?', hl: 'hl-term',
+        yesExp: 'presenta estremità visibilmente arrotondate (es. su l, f, a).',
+        noExp: 'ha terminali piatti/tagliati netti, non arrotondati.' },
+      { id: 'ink_traps', group: 'sans', groupLabel: 'Specifiche Sans-serif', text: 'Ha ink-trap / giunzioni espressive?', hl: 'hl-inktrap',
+        yesExp: 'presenta intagli/ink-trap nelle intersezioni di A, a e g.',
+        noExp: 'ha giunzioni lineari pulite senza ink-trap visibili.' }
+    ];
+
+    const Q_MAP = new Map(QUESTIONS.map(q => [q.id, q]));
+
+    function explainFontTrait(font, qId, expectedBool) {
+      const q = Q_MAP.get(qId);
+      const userSaid = expectedBool ? 'NO' : 'SÌ';
+      const detail = expectedBool ? q.yesExp : q.noExp;
+      return `<strong>Risposta errata!</strong> Hai risposto <strong>${userSaid}</strong>, ma <strong>${font.name}</strong> ${detail}`;
+    }
+
+    // =========================================================================
+    // 4. ARCHITETTURA SVG A 10 STRATI BLINDATA (OZ flat / New Yorker / Riso)
+    // =========================================================================
+    let svgUid = 0;
+
+    // Restituisce:
+    // - back: sagoma posteriore (per afro/buns/ricci i cerchi vengono fusi da doppio pass contorno+riempimento!)
+    // - frontFill: forma della frangia/attaccatura sempre y <= 46, clippata dentro l'ovale viso
+    // - frontEdge: UNA SOLA linea curva pulita sul bordo inferiore che tocca la fronte
+    function getHairGeometry(style) {
+      switch (style) {
+        case 'bun_high':
+          return {
+            back: `<circle cx="60" cy="22" r="13"/><path d="M34 62 C33 33 44 26 60 26 C76 26 87 33 86 62 Z"/>`,
+            frontFill: `<path d="M25 18 H95 V46 C77 39 43 39 25 46 Z"/>`,
+            frontEdge: `M35 43 C48 39 72 39 85 43`
+          };
+        case 'bob_sym':
+          return {
+            back: `<path d="M23 94 L27 38 C28 24 92 24 93 38 L97 94 Z"/>`,
+            frontFill: `<path d="M25 18 H95 V45 C75 43 45 43 25 45 Z"/>`,
+            frontEdge: `M35 44 C48 43 72 43 85 44`
+          };
+        case 'waves_long':
+          return {
+            back: `<path d="M18 106 C14 78 21 60 19 42 C18 26 40 20 60 20 C80 20 102 26 101 42 C99 60 106 78 102 106 L82 108 L38 108 Z"/>`,
+            frontFill: `<path d="M25 18 H95 V46 C76 38 44 38 25 46 Z"/>`,
+            frontEdge: `M35 43 C48 38 72 38 85 43`
+          };
+        case 'afro_big':
+          return {
+            back: `<circle cx="30" cy="52" r="16"/><circle cx="90" cy="52" r="16"/><circle cx="42" cy="33" r="16"/><circle cx="78" cy="33" r="16"/><circle cx="60" cy="27" r="17"/><circle cx="31" cy="73" r="14"/><circle cx="89" cy="73" r="14"/>`,
+            frontFill: `<path d="M25 18 H95 V46 C76 38 44 38 25 46 Z"/>`,
+            frontEdge: `M35 43 C48 38 72 38 85 43`
+          };
+        case 'pixie_asym':
+          return {
+            back: `<path d="M31 66 C29 33 44 24 62 24 C81 24 91 34 89 66 Z"/>`,
+            frontFill: `<path d="M25 18 H95 V44 C70 36 45 41 25 47 Z"/>`,
+            frontEdge: `M35 44 C50 38 72 37 85 42`
+          };
+        case 'braid_crown':
+          return {
+            back: `<path d="M28 66 C26 29 42 22 60 22 C78 22 94 29 92 66 Z"/>`,
+            frontFill: `<path d="M25 18 H95 V45 C75 37 45 37 25 45 Z"/>`,
+            frontEdge: `M35 42 C48 37 72 37 85 42`
+          };
+        case 'bob_70s':
+          return {
+            back: `<path d="M21 90 C15 72 22 56 26 36 C32 23 88 23 94 36 C98 56 105 72 99 90 L86 96 L34 96 Z"/>`,
+            frontFill: `<path d="M25 18 H95 V46 C74 41 65 37 60 41 C55 37 46 41 25 46 Z"/>`,
+            frontEdge: `M35 44 C46 41 55 37 60 41 C65 37 74 41 85 44`
+          };
+        case 'bangs_straight':
+          return {
+            back: `<path d="M24 94 L27 36 C28 24 92 24 93 36 L96 94 Z"/>`,
+            frontFill: `<path d="M25 18 H95 V44 H25 Z"/>`,
+            frontEdge: `M35 44 H85`
+          };
+        case 'half_up':
+          return {
+            back: `<path d="M23 102 L28 40 C32 25 88 25 92 40 L97 102 Z"/><ellipse cx="60" cy="23" rx="15" ry="7"/>`,
+            frontFill: `<path d="M25 18 H95 V45 C75 37 45 37 25 45 Z"/>`,
+            frontEdge: `M35 42 C48 37 72 37 85 42`
+          };
+        case 'short_wavy':
+          return {
+            back: `<path d="M24 72 C19 46 34 24 60 24 C86 24 101 46 96 72 L84 80 L36 80 Z"/>`,
+            frontFill: `<path d="M25 18 H95 V44 C73 37 48 39 25 46 Z"/>`,
+            frontEdge: `M35 44 C50 38 72 37 85 42`
+          };
+        case 'double_buns':
+          return {
+            back: `<circle cx="29" cy="29" r="11"/><circle cx="91" cy="29" r="11"/><path d="M34 66 C32 35 44 26 60 26 C76 26 88 35 86 66 Z"/>`,
+            frontFill: `<path d="M25 18 H95 V44 H25 Z"/>`,
+            frontEdge: `M35 44 H85`
+          };
+        case 'side_pony':
+          return {
+            back: `<path d="M77 35 C102 37 109 65 102 93 C94 91 88 76 82 58 Z"/><path d="M32 66 C30 33 44 25 60 25 C76 25 90 33 88 66 Z"/>`,
+            frontFill: `<path d="M25 18 H95 V45 C74 37 46 37 25 45 Z"/>`,
+            frontEdge: `M35 42 C48 37 72 37 85 42`
+          };
+        case 'pompadour':
+          return {
+            back: `<path d="M33 56 C31 24 46 16 70 18 C85 20 88 34 86 56 Z"/>`,
+            frontFill: `<path d="M25 18 H95 V45 C76 37 44 37 25 45 Z"/>`,
+            frontEdge: `M35 42 C48 37 72 37 85 42`
+          };
+        case 'buzz':
+          return {
+            back: ``,
+            frontFill: `<path d="M25 18 H95 V41 C75 37 45 37 25 41 Z"/>`,
+            frontEdge: `M36 40 C48 37 72 37 84 40`
+          };
+        case 'curls_geo':
+          return {
+            back: `<circle cx="40" cy="32" r="10"/><circle cx="60" cy="25" r="11"/><circle cx="80" cy="32" r="10"/>`,
+            frontFill: `<path d="M25 18 H95 V44 C74 37 46 37 25 44 Z"/>`,
+            frontEdge: `M35 42 C48 37 72 37 85 42`
+          };
+        case 'side_part':
+          return {
+            back: `<path d="M34 54 C34 29 46 23 68 24 C84 25 87 38 86 54 Z"/>`,
+            frontFill: `<path d="M25 18 H95 V45 C75 37 49 38 25 45 Z"/>`,
+            frontEdge: `M35 43 C49 38 74 37 85 43`
+          };
+        case 'med_fringe':
+          return {
+            back: `<path d="M30 66 L33 30 H87 L90 66 Z"/>`,
+            frontFill: `<path d="M25 18 H95 V45 L74 39 L60 44 L46 39 Z"/>`,
+            frontEdge: `M35 42 L46 39 L60 44 L74 39 L85 42`
+          };
+        case 'receding':
+          return {
+            back: `<circle cx="37" cy="49" r="8.5"/><circle cx="83" cy="49" r="8.5"/>`,
+            frontFill: `<path d="M25 18 H95 V41 C84 36 74 36 69 39 H51 C46 36 36 36 25 41 Z"/>`,
+            frontEdge: `M36 40 C43 37 48 37 51 39 H69 C72 37 77 37 84 40`
+          };
+        case 'slick_back':
+          return {
+            back: `<path d="M34 52 L38 26 C48 20 72 20 82 26 L86 52 Z"/>`,
+            frontFill: `<path d="M25 18 H95 V43 C75 36 45 36 25 43 Z"/>`,
+            frontEdge: `M35 41 C47 36 73 36 85 41`
+          };
+        case 'messy_mod':
+          return {
+            back: `<path d="M31 54 L36 30 L48 21 L56 29 L68 19 L78 29 L89 35 L86 54 Z"/>`,
+            frontFill: `<path d="M25 18 H95 V44 C74 38 46 38 25 44 Z"/>`,
+            frontEdge: `M35 42 C47 38 73 38 85 42`
+          };
+        case 'bowl_geo':
+          return {
+            back: `<path d="M31 52 C31 24 89 24 89 52 Z"/>`,
+            frontFill: `<path d="M25 18 H95 V44 H25 Z"/>`,
+            frontEdge: `M35 44 H85`
+          };
+        case 'afro_short':
+          return {
+            back: `<circle cx="60" cy="40" r="27"/>`,
+            frontFill: `<path d="M25 18 H95 V43 C75 37 45 37 25 43 Z"/>`,
+            frontEdge: `M35 41 C47 37 73 37 85 41`
+          };
+        case 'undercut_ink':
+          return {
+            back: `<path d="M35 50 L38 23 L70 20 L84 30 L85 50 Z"/>`,
+            frontFill: `<path d="M25 18 H95 V44 L73 38 L67 43 L62 37 H25 Z"/>`,
+            frontEdge: `M35 37 H62 L67 43 L73 38 L85 42`
+          };
+        default:
+          return {
+            back: ``,
+            frontFill: `<path d="M25 18 H95 V44 H25 Z"/>`,
+            frontEdge: `M35 44 H85`
+          };
+      }
+    }
+
+    function getGlassesType(f) {
+      if (f.t.serif_hairline) return 'wire_circle';
+      if (f.t.serif_slab) return 'slab_rect';
+      if (f.t.serif_wedge) return 'cat_eye';
+      if (f.t.ink_traps) return 'inktrap_notch';
+      if (f.t.o_squircle) return 'squircle_tech';
+      if (f.t.term_goccia || f.t.rounded || f.t.o_circular) return 'round_soft';
+      if (f.t.serif_bracketed) return 'oval_thick';
+      if (f.t.double_both) return 'square_thin';
+      return 'none';
+    }
+
+    function getGlassesSVG(type, strokeCol, strokeW, lensFill, lensOp) {
+      if (type === 'none') return '';
+      const lf = `fill="${lensFill}" fill-opacity="${lensOp}"`;
+      if (type === 'wire_circle') return `<circle cx="48" cy="61" r="9" ${lf} stroke="${strokeCol}" stroke-width="${strokeW * 0.8}"/><circle cx="72" cy="61" r="9" ${lf} stroke="${strokeCol}" stroke-width="${strokeW * 0.8}"/><line x1="57" y1="61" x2="63" y2="61" stroke="${strokeCol}" stroke-width="${strokeW * 0.8}"/>`;
+      if (type === 'slab_rect') return `<rect x="37.5" y="54.5" width="19.5" height="13.5" rx="1.5" ${lf} stroke="${strokeCol}" stroke-width="${strokeW + 1.0}"/><rect x="63" y="54.5" width="19.5" height="13.5" rx="1.5" ${lf} stroke="${strokeCol}" stroke-width="${strokeW + 1.0}"/><line x1="57" y1="60.5" x2="63" y2="60.5" stroke="${strokeCol}" stroke-width="${strokeW + 0.8}"/>`;
+      if (type === 'cat_eye') return `<path d="M37 56 L57 57 Q56 68 46 67 Q38 66 37 56 Z" ${lf} stroke="${strokeCol}" stroke-width="${strokeW + 0.2}" stroke-linejoin="round"/><path d="M83 56 L63 57 Q64 68 74 67 Q82 66 83 56 Z" ${lf} stroke="${strokeCol}" stroke-width="${strokeW + 0.2}" stroke-linejoin="round"/><line x1="57" y1="59" x2="63" y2="59" stroke="${strokeCol}" stroke-width="${strokeW}"/>`;
+      if (type === 'inktrap_notch') return `<polygon points="38,53.5 56,53.5 56,68 42,68 38,64 42,60 38,56" ${lf} stroke="${strokeCol}" stroke-width="${strokeW + 0.2}" stroke-linejoin="round"/><polygon points="82,53.5 64,53.5 64,68 78,68 82,64 78,60 82,56" ${lf} stroke="${strokeCol}" stroke-width="${strokeW + 0.2}" stroke-linejoin="round"/><line x1="56" y1="57.5" x2="64" y2="57.5" stroke="${strokeCol}" stroke-width="${strokeW}"/>`;
+      if (type === 'squircle_tech') return `<rect x="38" y="54.5" width="19" height="14" rx="4.5" ${lf} stroke="${strokeCol}" stroke-width="${strokeW + 0.25}"/><rect x="63" y="54.5" width="19" height="14" rx="4.5" ${lf} stroke="${strokeCol}" stroke-width="${strokeW + 0.25}"/><line x1="57" y1="60.5" x2="63" y2="60.5" stroke="${strokeCol}" stroke-width="${strokeW}"/>`;
+      if (type === 'round_soft') return `<circle cx="48" cy="61" r="8.8" ${lf} stroke="${strokeCol}" stroke-width="${strokeW + 0.4}"/><circle cx="72" cy="61" r="8.8" ${lf} stroke="${strokeCol}" stroke-width="${strokeW + 0.4}"/><line x1="56.8" y1="61" x2="63.2" y2="61" stroke="${strokeCol}" stroke-width="${strokeW + 0.3}"/>`;
+      if (type === 'oval_thick') return `<ellipse cx="48" cy="61" rx="8.8" ry="7" ${lf} stroke="${strokeCol}" stroke-width="${strokeW + 0.4}"/><ellipse cx="72" cy="61" rx="8.8" ry="7" ${lf} stroke="${strokeCol}" stroke-width="${strokeW + 0.4}"/><line x1="56.8" y1="60.5" x2="63.2" y2="60.5" stroke="${strokeCol}" stroke-width="${strokeW + 0.25}"/>`;
+      return `<rect x="39" y="54.5" width="18" height="13" rx="1.5" ${lf} stroke="${strokeCol}" stroke-width="${strokeW}"/><rect x="63" y="54.5" width="18" height="13" rx="1.5" ${lf} stroke="${strokeCol}" stroke-width="${strokeW}"/><line x1="57" y1="60" x2="63" y2="60" stroke="${strokeCol}" stroke-width="${strokeW}"/>`;
+    }
+
+    function getBeardSVG(beard, fillCol, strokeCol) {
+      if (beard === 'mustache_thin') return `<path d="M48 73.5 Q54 70.5 60 73.5 Q66 70.5 72 73.5" fill="none" stroke="${strokeCol}" stroke-width="1.65" stroke-linecap="round"/>`;
+      if (beard === 'mustache_full') return `<path d="M44 74 Q52 68.5 60 73 Q68 68.5 76 74 Q70 79 60 76.5 Q50 79 44 74 Z" fill="${fillCol}"/>`;
+      if (beard === 'goatee') return `<path d="M51 81 H69 L66 89 Q60 93 54 89 Z" fill="${fillCol}"/>`;
+      if (beard === 'beard_full') return `<path d="M36.5 66 C36.5 87 47 93 60 93 C73 93 83.5 87 83.5 66 C78.5 74 71 77 60 77 C49 77 41.5 74 36.5 66 Z" fill="${fillCol}"/>`;
+      if (beard === 'beard_short') return `<path d="M39.5 73 C41.5 85 50 90 60 90 C70 90 78.5 85 80.5 73 C75 80 68 82 60 82 C52 82 45 80 39.5 73 Z" fill="${fillCol}" opacity="0.9"/>`;
+      if (beard === 'stubble') return `<path d="M44 80 Q60 90 76 80" fill="none" stroke="${strokeCol}" stroke-width="1.4" stroke-dasharray="1.8 3" opacity="0.6"/>`;
+      return '';
+    }
+
+    function generatePortraitSVG(f, style) {
+      const uid = ++svgUid;
+      const cid = `cp-${uid}`;
+      const fcid = `fc-${uid}`;
+      const fam = FAMILY_META[f.family];
+      const tilt = f.t.stress_oblique ? 'rotate(-3.5 60 72)' : '';
+      const fw = f.t.width_narrow ? 41 : (f.t.width_wide ? 50 : 45);
+      const frx = f.t.is_serif ? fw / 2 : 16;
+      const fx = 60 - fw / 2;
+
+      const faceShape = `<rect x="${fx}" y="34" width="${fw}" height="52" rx="${frx}"/>`;
+      const earsShape = `<circle cx="${fx}" cy="62" r="5.5"/><circle cx="${fx + fw}" cy="62" r="5.5"/>`;
+      // Collo più corto e maglietta meno scollata (bordo superiore a y=94)
+      const neckShape = `<rect x="51.5" y="74" width="17" height="30" rx="5"/>`;
+      const bodyShape = `<path d="M10 148 C12 103 33 94 60 94 C87 94 108 103 110 148 Z"/>`;
+      const hp = getHairGeometry(f.hairStyle);
+      const gType = getGlassesType(f);
+
+      const collarOZ = f.t.double_both
+        ? `<polygon points="48,94 60,104 72,94" fill="#FFFFFF" opacity="0.95"/><polygon points="58,103 62,103 64,126 60,130 56,126" fill="#FFE600"/>`
+        : (f.t.single_both ? `<polygon points="49,94 60,103 71,94" fill="${SKINS_OZ[f.skinIdx % SKINS_OZ.length]}"/>` : '');
+
+      const beadsOZ = f.t.oldstyle_nums
+        ? `<circle cx="48" cy="96.5" r="2.6" fill="#FFE600"/><circle cx="54" cy="99.5" r="2" fill="#FFE600"/><circle cx="60" cy="100.5" r="2.8" fill="#FFE600"/><circle cx="66" cy="99.5" r="2" fill="#FFE600"/><circle cx="72" cy="96.5" r="2.6" fill="#FFE600"/>`
+        : '';
+
+      // -------------------------------------------------------------------
+      // 1. "OZ flat" — Color-blocking pop vivace, ZERO contorni neri, occhi a punto
+      // -------------------------------------------------------------------
+      if (style === 'oz') {
+        const skin = SKINS_OZ[f.skinIdx % SKINS_OZ.length];
+        const hairCol = HAIR_OZ[f.hairIdx % HAIR_OZ.length];
+        const glassCol = gType === 'wire_circle' ? '#FFE600' : (hairCol === '#1C1917' ? '#FFFDF5' : '#1A1614');
+        const lipCol = f.t.contrast_extreme ? '#FF2E54' : (f.t.is_serif ? '#E11D48' : '#7D0F24');
+        const mouth = f.t.apertures_wide
+          ? `<path d="M51.5 74.5 C54.5 81.5 65.5 81.5 68.5 74.5 Z" fill="${lipCol}"/><path d="M53.8 75 H66.2 C65 77.5 55 77.5 53.8 75 Z" fill="#FFFFFF"/>`
+          : `<path d="M52.5 75.5 C55.5 78.5 64.5 78.5 67.5 75.5" fill="none" stroke="${lipCol}" stroke-width="2.2" stroke-linecap="round"/>`;
+        const brows = f.t.contrast_extreme
+          ? `<path d="M40.5 52 Q48 46.5 54.5 52 M65.5 52 Q72 46.5 79.5 52" fill="none" stroke="${hairCol === '#CBD5E1' ? '#64748B' : hairCol}" stroke-width="2.2" stroke-linecap="round"/>`
+          : `<path d="M41.5 52 H54 M66 52 H78.5" stroke="${hairCol === '#CBD5E1' ? '#64748B' : hairCol}" stroke-width="2.0" stroke-linecap="round"/>`;
+        const pin = f.t.is_serif
+          ? (f.t.dot_square
+            ? `<rect x="${fx - 3}" y="69" width="5.5" height="5.5" transform="rotate(45 ${fx} 72)" fill="#FFE600"/><rect x="${fx + fw - 2.5}" y="69" width="5.5" height="5.5" transform="rotate(45 ${fx + fw} 72)" fill="#FFE600"/>`
+            : `<circle cx="${fx}" cy="70.5" r="3.2" fill="#FFE600"/><circle cx="${fx + fw}" cy="70.5" r="3.2" fill="#FFE600"/>`)
+          : (f.t.dot_square ? `<rect x="57" y="112" width="6" height="6" rx="1" fill="#FFE600"/>` : `<circle cx="60" cy="115" r="3" fill="#FFE600"/>`);
+
+        return `<svg viewBox="0 0 120 136" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <clipPath id="${cid}"><rect x="0" y="0" width="120" height="136" rx="12"/></clipPath>
+            <clipPath id="${fcid}">${faceShape}</clipPath>
+          </defs>
+          <g clip-path="url(#${cid})">
+            <rect width="120" height="136" fill="${fam.bgOZ}"/>
+            <circle cx="60" cy="62" r="46" fill="#FFFFFF" opacity="0.14"/>
+            <g transform="${tilt}"><g fill="${hairCol}">${hp.back}</g></g>
+            <g fill="${fam.swOZ}">${bodyShape}</g>${collarOZ}${beadsOZ}${!f.t.is_serif ? pin : ''}
+            <g fill="${skin}">${neckShape}</g>
+            <g transform="${tilt}">
+              <g fill="${skin}">${earsShape}${faceShape}</g>
+              <g clip-path="url(#${fcid})"><g fill="${hairCol}">${hp.frontFill}</g></g>
+              <circle cx="${fx + 7}" cy="70" r="3.8" fill="#FF7F9E" opacity="0.45"/>
+              <circle cx="${fx + fw - 7}" cy="70" r="3.8" fill="#FF7F9E" opacity="0.45"/>
+              <circle cx="48" cy="61" r="2.4" fill="#1A1614"/><circle cx="72" cy="61" r="2.4" fill="#1A1614"/>
+              ${brows}
+              <path d="M60 60 L57.5 68 H62" fill="none" stroke="#1A1614" stroke-width="1.25" opacity="0.32" stroke-linecap="round"/>
+              ${getBeardSVG(f.beard, hairCol, hairCol)}
+              ${mouth}
+              ${getGlassesSVG(gType, glassCol, 1.85, 'none', 0)}
+              ${f.t.is_serif ? pin : ''}
+            </g>
+          </g>
+        </svg>`;
+      }
+
+      // -------------------------------------------------------------------
+      // 2. "New Yorker" — Ink Minimal Editoriale, occhi a punto OZ, collo corto
+      // -------------------------------------------------------------------
+      if (style === 'ny') {
+        const skin = SKINS_NY[f.skinIdx % SKINS_NY.length];
+        const hairCol = HAIR_NY[f.hairIdx % HAIR_NY.length];
+        const ink = '#171717';
+        const sw = '1.6';
+        const isStriped = f.t.double_both || f.t.serif_slab;
+        const collarNY = f.t.double_both
+          ? `<polygon points="48,94 60,104 72,94" fill="#FFFFFF" stroke="${ink}" stroke-width="1.35" stroke-linejoin="round"/>`
+          : (f.t.single_both ? `<polygon points="49,94 60,103 71,94" fill="${skin}" stroke="${ink}" stroke-width="1.35" stroke-linejoin="round"/>` : '');
+        const stripesNY = isStriped
+          ? `<path d="M22 112 H98 M16 120 H104 M13 128 H107" stroke="#FFFFFF" stroke-width="2.1" opacity="0.45"/>`
+          : '';
+        const mouthNY = f.t.apertures_wide
+          ? `<path d="M52 74.5 Q60 80.5 68 74.5" fill="none" stroke="${ink}" stroke-width="1.65" stroke-linecap="round"/>`
+          : `<path d="M53 75.5 Q60 78 67 75.5" fill="none" stroke="${ink}" stroke-width="1.65" stroke-linecap="round"/>`;
+        const browsNY = f.t.contrast_extreme
+          ? `<path d="M41.5 52 Q48 47 54.5 52 M65.5 52 Q72 47 78.5 52" fill="none" stroke="${ink}" stroke-width="1.6" stroke-linecap="round"/>`
+          : `<path d="M41.5 52 H54 M66 52 H78.5" fill="none" stroke="${ink}" stroke-width="1.6" stroke-linecap="round"/>`;
+
+        return `<svg viewBox="0 0 120 136" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <clipPath id="${cid}"><rect x="0" y="0" width="120" height="136" rx="12"/></clipPath>
+            <clipPath id="${fcid}">${faceShape}</clipPath>
+          </defs>
+          <g clip-path="url(#${cid})">
+            <rect width="120" height="136" fill="#FBF8F1"/>
+            <circle cx="60" cy="60" r="42" fill="${fam.accentNY}" opacity="0.16"/>
+            <g transform="${tilt}">
+              <g fill="${ink}" stroke="${ink}" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">${hp.back}</g>
+              <g fill="${hairCol}" stroke="none">${hp.back}</g>
+            </g>
+            <g fill="${fam.swNY}" stroke="${ink}" stroke-width="${sw}" stroke-linejoin="round">${bodyShape}</g>
+            ${stripesNY}${collarNY}
+            <g fill="${skin}" stroke="${ink}" stroke-width="${sw}" stroke-linejoin="round">${neckShape}</g>
+            <g transform="${tilt}">
+              <g fill="${skin}" stroke="${ink}" stroke-width="${sw}">${earsShape}</g>
+              <g fill="${skin}" stroke="none">${faceShape}</g>
+              <g clip-path="url(#${fcid})">
+                <g fill="${hairCol}">${hp.frontFill}</g>
+                <path d="${hp.frontEdge}" fill="none" stroke="${ink}" stroke-width="${sw}" stroke-linecap="round"/>
+              </g>
+              <g fill="none" stroke="${ink}" stroke-width="${sw}">${faceShape}</g>
+              <circle cx="${fx + 7.5}" cy="70" r="3.6" fill="#F29EAD" opacity="0.5"/>
+              <circle cx="${fx + fw - 7.5}" cy="70" r="3.6" fill="#F29EAD" opacity="0.5"/>
+              ${browsNY}
+              <path d="M60 59.5 L57.5 67.5 L61.5 67" fill="none" stroke="${ink}" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+              ${getBeardSVG(f.beard, hairCol, ink)}
+              ${mouthNY}
+              <circle cx="48" cy="61" r="2.4" fill="${ink}"/><circle cx="72" cy="61" r="2.4" fill="${ink}"/>
+              ${getGlassesSVG(gType, ink, 1.45, 'none', 0)}
+            </g>
+          </g>
+        </svg>`;
+      }
+
+      // -------------------------------------------------------------------
+      // 3. "Riso" — EXACT GEOMETRIA OZ flat (ZERO contorni sulle forme chiuse!)
+      //    + 3 tamburi multiply fuori registro + retinatura diagonale bianca
+      //    + occhi a punto netti + collo corto & maglietta alta
+      // -------------------------------------------------------------------
+      const [dA, dB, dC] = fam.riso;
+      const eyeInk = '#2A2530';
+      const mouthR = f.t.apertures_wide
+        ? `<path d="M51.5 74.5 C54.5 81.5 65.5 81.5 68.5 74.5 Z" fill="${dB}"/>`
+        : `<path d="M52.5 75.5 Q60 78.5 67.5 75.5" fill="none" stroke="${eyeInk}" stroke-width="1.8" stroke-linecap="round"/>`;
+      const browsR = f.t.contrast_extreme
+        ? `<path d="M40.5 52 Q48 46.5 54.5 52 M65.5 52 Q72 46.5 79.5 52" fill="none" stroke="${eyeInk}" stroke-width="1.85" stroke-linecap="round"/>`
+        : `<path d="M41.5 52 H54 M66 52 H78.5" fill="none" stroke="${eyeInk}" stroke-width="1.8" stroke-linecap="round"/>`;
+      const collarRiso = f.t.double_both
+        ? `<polygon points="48,94 60,104 72,94" fill="#FFFFFF" opacity="0.9"/><polygon points="58,103 62,103 64,126 60,130 56,126" fill="${dA}"/>`
+        : (f.t.single_both ? `<polygon points="49,94 60,103 71,94" fill="#FAF5EB"/>` : '');
+
+      return `<svg viewBox="0 0 120 136" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <clipPath id="${cid}"><rect x="0" y="0" width="120" height="136" rx="12"/></clipPath>
+          <clipPath id="${fcid}">${faceShape}</clipPath>
+        </defs>
+        <g clip-path="url(#${cid})">
+          <!-- Carta cotone calda -->
+          <rect width="120" height="136" fill="#F7F2E7"/>
+
+          <!-- Tamburo A (-2.4, +1.6): sfondo spot + retinatura diagonale bianca -->
+          <g transform="translate(-2.4,1.6)" style="mix-blend-mode:multiply">
+            <rect width="120" height="136" fill="${dA}" opacity="0.44"/>
+            <rect width="120" height="136" fill="url(#riso-diag-28)"/>
+          </g>
+
+          <!-- Tamburo B (fuori registro doppio sui capelli posteriori, zero contorno!) -->
+          <g transform="${tilt}">
+            <g transform="translate(-2.0,1.4)" style="mix-blend-mode:multiply" fill="${dA}" opacity="0.5">${hp.back}</g>
+            <g transform="translate(1.8,-1.3)" style="mix-blend-mode:multiply" fill="${dB}" opacity="0.88">${hp.back}</g>
+            <g fill="url(#riso-diag-34)">${hp.back}</g>
+          </g>
+
+          <!-- Tamburo C (+2.0, -1.5): maglietta/spalle borderless multiply + retinatura -->
+          <g transform="translate(2.0,-1.5)" style="mix-blend-mode:multiply">
+            <g fill="${dC}" opacity="0.88">${bodyShape}</g>
+            <g fill="url(#riso-diag-34)">${bodyShape}</g>
+          </g>
+          ${collarRiso}
+
+          <!-- Collo corto & viso puliti a registro (0,0), zero contorni chiusi -->
+          <g fill="#FAF5EB">${neckShape}</g>
+          <g transform="${tilt}">
+            <g fill="#FAF5EB">${earsShape}${faceShape}</g>
+            <!-- hairFront clippato dentro il viso con doppio passaggio multiply sfasato -->
+            <g clip-path="url(#${fcid})">
+              <g transform="translate(-1.8,1.2)" style="mix-blend-mode:multiply" fill="${dA}" opacity="0.45">${hp.frontFill}</g>
+              <g transform="translate(1.4,-1.0)" style="mix-blend-mode:multiply" fill="${dB}" opacity="0.88">${hp.frontFill}</g>
+            </g>
+            <!-- Guance rosate leggere senza contorno -->
+            <circle cx="${fx + 7}" cy="70" r="3.9" fill="#FF48B0" opacity="0.32"/>
+            <circle cx="${fx + fw - 7}" cy="70" r="3.9" fill="#FF48B0" opacity="0.32"/>
+            <!-- Elementi lineari essenziali -->
+            ${browsR}
+            <path d="M60 60 L57.5 67.5 H62" fill="none" stroke="${eyeInk}" stroke-width="1.35" opacity="0.42" stroke-linecap="round"/>
+            ${getBeardSVG(f.beard, dC, eyeInk)}
+            ${mouthR}
+            <!-- Occhi a punto netti identici allo stile OZ -->
+            <circle cx="48" cy="61" r="2.4" fill="${eyeInk}"/><circle cx="72" cy="61" r="2.4" fill="${eyeInk}"/>
+            <!-- Montatura occhiali con micro-eco fuori registro multiply (zero lenti opache) -->
+            <g transform="translate(1.4,-0.9)" style="mix-blend-mode:multiply" opacity="0.5">${getGlassesSVG(gType, dB, 1.55, 'none', 0)}</g>
+            ${getGlassesSVG(gType, eyeInk, 1.55, 'none', 0)}
+          </g>
+
+          <!-- Grana carta cotone ultra-leggera -->
+        </g>
+      </svg>`;
+    }
+
+    // =========================================================================
+    // 5. CALIBRAZIONE PIXEL-PERFETTA LINEE METRICHE
+    // =========================================================================
+    const metricCanvas = document.createElement('canvas');
+    const metricCtx = metricCanvas.getContext('2d', { willReadFrequently: true });
+    const ratioCache = new Map();
+
+    function getGlyphRatios(fontFamily) {
+      if (ratioCache.has(fontFamily)) return ratioCache.get(fontFamily);
+      const size = 340, W = 480, H = 540, base = 400;
+      metricCanvas.width = W;
+      metricCanvas.height = H;
+      const scan = (ch) => {
+        metricCtx.clearRect(0, 0, W, H);
+        metricCtx.fillStyle = '#000';
+        metricCtx.font = `400 ${size}px ${fontFamily}`;
+        metricCtx.textBaseline = 'alphabetic';
+        metricCtx.textAlign = 'center';
+        metricCtx.fillText(ch, W / 2, base);
+        const data = metricCtx.getImageData(0, 0, W, H).data;
+        for (let y = 0; y < base; y++) {
+          for (let x = 0; x < W; x++) {
+            if (data[(y * W + x) * 4 + 3] >= 80) return (base - y) / size;
+          }
+        }
+        return 0.7;
+      };
+      const res = { x: scan('x'), cap: scan('H'), asc: scan('l') };
+      ratioCache.set(fontFamily, res);
+      return res;
+    }
+
+    function calibrateElement(wordEl) {
+      if (!wordEl) return;
+      const strut = wordEl.querySelector('.baseline-strut');
+      if (!strut || wordEl.offsetHeight === 0) return;
+      const baselineY = strut.offsetTop;
+      const cs = getComputedStyle(wordEl);
+      const fs = parseFloat(cs.fontSize) || 29;
+      const r = getGlyphRatios(cs.fontFamily);
+      const capY = baselineY - r.cap * fs;
+      const ascY = baselineY - r.asc * fs;
+      const xY = baselineY - r.x * fs;
+      const set = (cls, val) => { const el = wordEl.querySelector(cls); if (el) el.style.top = `${val}px`; };
+      set('.line-base', baselineY);
+      set('.line-x', xY);
+      set('.line-cap', capY);
+      set('.line-asc', ascY);
+      const ascTag = wordEl.querySelector('.line-asc .metric-tag');
+      if (ascTag) ascTag.style.top = Math.abs(ascY - capY) < 4 ? '-11px' : '-5px';
+    }
+
+    function calibrateAll() {
+      document.querySelectorAll('.glifo-word').forEach(calibrateElement);
+    }
+
+    // =========================================================================
+    // 6. STATO APPLICAZIONE + ANIMAZIONE FLIP
+    // =========================================================================
+    let pendingTimers = [];
+    function safeTimeout(fn, ms) {
+      const id = setTimeout(() => {
+        pendingTimers = pendingTimers.filter(t => t !== id);
+        fn();
+      }, ms);
+      pendingTimers.push(id);
+      return id;
+    }
+    function clearAllTimers() {
+      pendingTimers.forEach(id => clearTimeout(id));
+      pendingTimers = [];
+    }
+
+    const state = {
+      mode: 'explore',
+      artStyle: 'oz',
+      showMetrics: false,
+      hideNames: false,
+      aiLocalMetrics: false,
+      humanEliminated: new Set(),
+      history: [],
+      hoveredQ: null,
+      lockedQ: null,
+      gameOver: false,
+      winner: null,
+      turnOwner: 'human',
+      turnPhase: 'idle',
+      turnNumber: 1,
+      humanSecret: null,
+      aiSecret: null,
+      aiEliminated: new Set(),
+      askedByHuman: new Map(),
+      askedByAi: new Map(),
+      activeAiQuestion: null,
+      humanErrors: 0,
+      revealSecrets: false,
+      inspectedFont: null
+    };
+
+    const getActiveFonts = () => FONTS.filter(f => !state.humanEliminated.has(f.name));
+    const getActiveQId = () => state.lockedQ || state.hoveredQ;
+
+    const prefersReducedMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    /**
+     * Aggiorna stato is-eliminated/is-active e riordina fisicamente i nodi .card-slot
+     * nella griglia con una vera animazione FLIP: carte attive sempre in alto,
+     * carte scartate scivolano fluidamente in basso!
+     */
+    function reorderCardsWithFLIP() {
+      const grid = document.getElementById('board-grid');
+      if (!grid) return;
+      const slots = Array.from(grid.querySelectorAll('.card-slot'));
+      if (!slots.length) return;
+
+      const useFlip = !prefersReducedMotion();
+
+      // FIRST: registra le coordinate attuali prima del riordino DOM
+      const firstRects = new Map();
+      if (useFlip) {
+        slots.forEach(slot => {
+          slot.style.transition = 'none';
+          slot.style.transform = '';
+          firstRects.set(slot.dataset.font, slot.getBoundingClientRect());
+        });
+      }
+
+      // Aggiorna classi visive (scale(0.96) + opacity + grayscale sono su .card-inner!)
+      slots.forEach(slot => {
+        const isElim = state.humanEliminated.has(slot.dataset.font);
+        slot.classList.toggle('is-eliminated', isElim);
+        slot.classList.toggle('is-active', !isElim);
+        if (isElim) slot.classList.remove('cmp-yes', 'cmp-no');
+      });
+
+      // Ordina: prima tutte le attive (ordine originale), poi tutte le scartate (ordine originale)
+      const sorted = slots.slice().sort((a, b) => {
+        const aE = state.humanEliminated.has(a.dataset.font) ? 1 : 0;
+        const bE = state.humanEliminated.has(b.dataset.font) ? 1 : 0;
+        if (aE !== bE) return aE - bE;
+        return Number(a.dataset.idx) - Number(b.dataset.idx);
+      });
+
+      // Applica il nuovo ordine nel DOM
+      sorted.forEach(slot => grid.appendChild(slot));
+
+      if (!useFlip) return;
+
+      // INVERT: applica traslazione inversa per ogni slot che ha cambiato posizione
+      let moved = false;
+      sorted.forEach(slot => {
+        const fRect = firstRects.get(slot.dataset.font);
+        const lRect = slot.getBoundingClientRect();
+        const dx = fRect.left - lRect.left;
+        const dy = fRect.top - lRect.top;
+        if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) {
+          moved = true;
+          slot.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
+        }
+      });
+
+      if (!moved) return;
+
+      // Force reflow
+      void grid.offsetWidth;
+
+      // PLAY: anima fluidamente verso translate3d(0, 0, 0)
+      requestAnimationFrame(() => {
+        sorted.forEach(slot => {
+          slot.style.transition = 'transform 0.45s cubic-bezier(0.22, 1, 0.36, 1)';
+          slot.style.transform = 'translate3d(0, 0, 0)';
+        });
+        safeTimeout(() => {
+          sorted.forEach(slot => {
+            slot.style.transition = '';
+            slot.style.transform = '';
+          });
+        }, 480);
+      });
+    }
+
+    // =========================================================================
+    // 7. GESTIONE MODALI SICURA
+    // =========================================================================
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.remove('hidden');
+      el.classList.add('open');
+      el.style.display = '';
+    }
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.remove('open');
+      el.classList.add('hidden');
+      el.style.display = '';
+    }
+    function closeAllModals() {
+      document.querySelectorAll('.modal-overlay').forEach(m => {
+        m.classList.remove('open');
+        m.classList.add('hidden');
+        m.style.display = '';
+      });
+    }
+
+    // =========================================================================
+    // 8. RENDERING TABELLONE & ARENA 1 VS 1
+    // =========================================================================
+    function renderBoard() {
+      const grid = document.getElementById('board-grid');
+      if (!grid) return;
+      grid.innerHTML = '';
+
+      // Genera nell'ordine attivo -> scartato
+      const ordered = FONTS.map((f, idx) => ({ f, idx })).sort((a, b) => {
+        const aE = state.humanEliminated.has(a.f.name) ? 1 : 0;
+        const bE = state.humanEliminated.has(b.f.name) ? 1 : 0;
+        if (aE !== bE) return aE - bE;
+        return a.idx - b.idx;
+      });
+
+      ordered.forEach(({ f, idx }) => {
+        const isElim = state.humanEliminated.has(f.name);
+        const slot = document.createElement('div');
+        slot.dataset.font = f.name;
+        slot.dataset.idx = idx;
+        slot.className = `card-slot ${isElim ? 'is-eliminated' : 'is-active'}`;
+
+        const isLong = f.name.length > 13;
+        const guessBtnHtml = state.mode === 'vs'
+          ? `<button type="button" class="card-icon-btn guess-btn" title="Indovina questa font">🎯</button>`
+          : '';
+
+        slot.innerHTML = `
+          <div class="card-inner">
+            <div class="card-portrait-box">
+              <div class="card-top-pills">
+                <span class="cmp-pill"></span>
+                <div class="card-action-btns">
+                  ${guessBtnHtml}
+                  <button type="button" class="card-icon-btn lens-btn" title="Ingrandisci">🔍</button>
+                </div>
+              </div>
+              <div class="portrait-svg-slot">${generatePortraitSVG(f, state.artStyle)}</div>
+            </div>
+
+            <div class="card-name-hero">
+              <div class="card-font-name ${isLong ? 'is-long' : ''}" style="font-family:'${f.name}', ${f.t.is_serif ? 'serif' : 'sans-serif'};">${f.name}</div>
+              <span class="card-family">${FAMILY_META[f.family].label}</span>
+            </div>
+
+            <div class="card-specimen-box" style="font-family:'${f.name}', ${f.t.is_serif ? 'serif' : 'sans-serif'};">
+              <div class="glifo-word card-glifo">
+                <span class="metric-line line-asc"><span class="metric-tag right">asc</span></span>
+                <span class="metric-line line-cap"><span class="metric-tag left">cap</span></span>
+                <span class="metric-line line-x"><span class="metric-tag right">x</span></span>
+                <span class="metric-line line-base"><span class="metric-tag left">base</span></span>
+                <span class="baseline-strut"></span><span class="ch-G">G</span><span class="ch-l">l</span><span class="ch-i">i</span><span class="ch-f">f</span><span class="ch-o">o</span>
+              </div>
+              <div class="diag-strip ${f.t.oldstyle_nums ? 'is-oldstyle-nums' : ''}">
+                <span class="ch-A">A</span><span class="ch-Q">Q</span><span class="ch-a">a</span><span class="ch-g">g</span><span class="ch-s">s</span><span class="ch-3">3</span>
+              </div>
+            </div>
+          </div>
+        `;
+
+        slot.querySelector('.lens-btn').addEventListener('click', e => {
+          e.stopPropagation();
+          openCardModal(f);
+        });
+
+        const gBtn = slot.querySelector('.guess-btn');
+        if (gBtn) {
+          gBtn.addEventListener('click', e => {
+            e.stopPropagation();
+            if (!state.gameOver && state.turnOwner === 'human' && state.turnPhase === 'idle' && !state.humanEliminated.has(f.name)) {
+              submitHumanGuess(f);
+            }
+          });
+        }
+
+        slot.querySelector('.card-inner').addEventListener('click', () => {
+          if (state.mode === 'explore') {
+            pushUndo();
+            if (state.humanEliminated.has(f.name)) state.humanEliminated.delete(f.name);
+            else state.humanEliminated.add(f.name);
+            reorderCardsWithFLIP();
+            renderQuestions();
+            updateStatusUI();
+            applyHighlights();
+          } else {
+            openCardModal(f);
+          }
+        });
+
+        grid.appendChild(slot);
+      });
+    }
+
+    function updateArenaUI() {
+      const arena = document.getElementById('vs-top-arena');
+      if (!arena) return;
+      arena.classList.toggle('show', state.mode === 'vs');
+      if (state.mode !== 'vs') return;
+
+      const aiThumb = document.getElementById('vs-ai-thumb');
+      const aiName = document.getElementById('vs-ai-name');
+      const aiSub = document.getElementById('vs-ai-sub');
+      const aiRem = FONTS.length - state.aiEliminated.size;
+
+      if (state.revealSecrets && state.aiSecret) {
+        aiThumb.innerHTML = generatePortraitSVG(state.aiSecret, state.artStyle);
+        aiName.textContent = state.aiSecret.name;
+        aiName.style.fontFamily = `'${state.aiSecret.name}', ${state.aiSecret.t.is_serif ? 'serif' : 'sans-serif'}`;
+      } else {
+        aiThumb.textContent = '?';
+        aiName.textContent = 'Coperta';
+        aiName.style.fontFamily = 'inherit';
+      }
+      aiSub.textContent = `PC residue: ${aiRem}`;
+
+      const humThumb = document.getElementById('vs-hum-thumb');
+      const humName = document.getElementById('vs-hum-name');
+      const humSub = document.getElementById('vs-hum-sub');
+      if (state.humanSecret) {
+        humThumb.innerHTML = generatePortraitSVG(state.humanSecret, state.artStyle);
+        humName.textContent = state.humanSecret.name;
+        humName.style.fontFamily = `'${state.humanSecret.name}', ${state.humanSecret.t.is_serif ? 'serif' : 'sans-serif'}`;
+      } else {
+        humThumb.textContent = '—';
+        humName.textContent = 'Scegli font';
+        humName.style.fontFamily = 'inherit';
+      }
+      humSub.textContent = `Errori: ${state.humanErrors}`;
+    }
+
+    function updateAllPortraits() {
+      document.querySelectorAll('.card-slot').forEach(slot => {
+        const f = FONTS[Number(slot.dataset.idx)];
+        const box = slot.querySelector('.portrait-svg-slot');
+        if (f && box) box.innerHTML = generatePortraitSVG(f, state.artStyle);
+      });
+      updateArenaUI();
+      if (state.humanSecret) {
+        const aip = document.getElementById('ai-secret-portrait');
+        if (aip) aip.innerHTML = generatePortraitSVG(state.humanSecret, state.artStyle);
+      }
+      if (state.inspectedFont) {
+        const cmp = document.getElementById('cm-portrait');
+        if (cmp) cmp.innerHTML = generatePortraitSVG(state.inspectedFont, state.artStyle);
+      }
+      document.querySelectorAll('.style-btn').forEach(btn => {
+        btn.classList.remove('active-oz', 'active-ny', 'active-riso');
+        if (btn.dataset.style === state.artStyle) {
+          btn.classList.add(state.artStyle === 'oz' ? 'active-oz' : (state.artStyle === 'ny' ? 'active-ny' : 'active-riso'));
+        }
+      });
+    }
+
+    // =========================================================================
+    // 9. SPOTLIGHT & HIGHLIGHT SÌ / NO
+    // =========================================================================
+    function clearBodyHL() {
+      Array.from(document.body.classList).forEach(c => {
+        if (c.startsWith('hl-')) document.body.classList.remove(c);
+      });
+    }
+
+    function applyHighlights() {
+      clearBodyHL();
+      const qId = getActiveQId();
+      const q = qId ? Q_MAP.get(qId) : null;
+      if (q && q.hl) document.body.classList.add(q.hl);
+
+      const list = getActiveFonts();
+      document.querySelectorAll('.card-slot.is-active').forEach(slot => {
+        slot.classList.remove('cmp-yes', 'cmp-no');
+        const pill = slot.querySelector('.cmp-pill');
+        if (q) {
+          const f = FONTS[Number(slot.dataset.idx)];
+          const yes = Boolean(f.t[q.id]);
+          slot.classList.add(yes ? 'cmp-yes' : 'cmp-no');
+          if (pill) pill.textContent = yes ? 'SÌ' : 'NO';
+        } else if (pill) {
+          pill.textContent = '';
+        }
+      });
+
+      const yesCount = q ? list.filter(f => f.t[q.id]).length : 0;
+      const noCount = q ? list.length - yesCount : 0;
+
+      document.getElementById('btn-filter-yes').disabled = !(q && yesCount > 0 && noCount > 0);
+      document.getElementById('btn-filter-no').disabled = !(q && yesCount > 0 && noCount > 0);
+      document.getElementById('btn-undo').disabled = state.history.length === 0;
+
+      const canAsk = state.mode === 'vs' && !state.gameOver && state.turnOwner === 'human' && state.turnPhase === 'idle' && q && !state.askedByHuman.has(q.id);
+      document.getElementById('btn-ask-ai').disabled = !canAsk;
+      document.getElementById('btn-unpin-vs').style.display = state.lockedQ ? 'inline-block' : 'none';
+
+      const mobQ = document.getElementById('mob-q-text');
+      const mobC = document.getElementById('mob-q-counts');
+      const mobPin = document.getElementById('mob-pin-btn');
+      const mobA = document.getElementById('mob-act-a');
+      const mobB = document.getElementById('mob-act-b');
+
+      if (!q) {
+        mobQ.textContent = 'Tocca una domanda sotto';
+        mobC.textContent = 'SÌ 0 · NO 0';
+        mobPin.disabled = true; mobA.disabled = true; mobB.disabled = true;
+      } else {
+        mobQ.textContent = q.text;
+        mobC.textContent = `SÌ ${yesCount} · NO ${noCount}`;
+        mobPin.disabled = false;
+        if (state.mode === 'explore') {
+          mobA.textContent = 'Applica SÌ'; mobB.textContent = 'Applica NO';
+          mobA.className = 'mob-btn primary'; mobB.style.display = 'inline-block';
+          mobA.disabled = !(yesCount > 0 && noCount > 0);
+          mobB.disabled = !(yesCount > 0 && noCount > 0);
+        } else {
+          mobA.textContent = 'Chiedi'; mobA.className = 'mob-btn ai';
+          mobA.disabled = !canAsk; mobB.style.display = 'none';
+        }
+      }
+    }
+
+    // =========================================================================
+    // 10. RENDERING DOMANDE
+    // =========================================================================
+    function renderQuestions() {
+      const container = document.getElementById('questions-scroll');
+      if (!container) return;
+      container.innerHTML = '';
+      const list = getActiveFonts();
+      const hasSerif = list.some(f => f.t.is_serif);
+      const hasSans = list.some(f => !f.t.is_serif);
+      const askedMap = state.mode === 'vs' ? state.askedByHuman : null;
+
+      ['step1', 'common', 'serif', 'sans'].forEach(gk => {
+        if (gk === 'serif' && !hasSerif) return;
+        if (gk === 'sans' && !hasSans) return;
+
+        const items = QUESTIONS.filter(q => {
+          if (q.group !== gk) return false;
+          if (askedMap && askedMap.has(q.id)) return true;
+          const y = list.filter(f => f.t[q.id]).length;
+          return y > 0 && y < list.length;
+        });
+        if (!items.length) return;
+
+        const grp = document.createElement('div');
+        grp.className = 'q-group';
+        grp.innerHTML = `<div class="q-group-title">${items[0].groupLabel}</div>`;
+
+        items.forEach(q => {
+          const isAsked = askedMap && askedMap.has(q.id);
+          const ans = isAsked ? askedMap.get(q.id) : null;
+          const isPinned = state.lockedQ === q.id;
+          const y = list.filter(f => f.t[q.id]).length;
+          const n = list.length - y;
+
+          const row = document.createElement('div');
+          row.className = 'q-row';
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = isAsked
+            ? `q-btn ${ans ? 'is-asked-yes' : 'is-asked-no'}`
+            : `q-btn is-usable ${isPinned ? 'is-pinned' : ''}`;
+          btn.innerHTML = `<span>${q.text}</span><span class="q-count">${isAsked ? (ans ? 'SÌ' : 'NO') : `SÌ ${y} · NO ${n}`}</span>`;
+
+          btn.addEventListener('pointerenter', e => {
+            if (e.pointerType === 'mouse' && !isAsked && !state.lockedQ) {
+              state.hoveredQ = q.id;
+              applyHighlights();
+            }
+          });
+          btn.addEventListener('pointerleave', () => {
+            if (!state.lockedQ) {
+              state.hoveredQ = null;
+              applyHighlights();
+            }
+          });
+          btn.addEventListener('click', () => {
+            if (isAsked) return;
+            state.lockedQ = isPinned ? null : q.id;
+            state.hoveredQ = null;
+            renderQuestions();
+            applyHighlights();
+          });
+          row.appendChild(btn);
+
+          if (!isAsked) {
+            const pBtn = document.createElement('button');
+            pBtn.type = 'button';
+            pBtn.className = `pin-btn ${isPinned ? 'active' : ''}`;
+            pBtn.textContent = '📌';
+            pBtn.addEventListener('click', e => {
+              e.stopPropagation();
+              state.lockedQ = isPinned ? null : q.id;
+              state.hoveredQ = null;
+              renderQuestions();
+              applyHighlights();
+            });
+            row.appendChild(pBtn);
+          }
+
+          grp.appendChild(row);
+        });
+        container.appendChild(grp);
+      });
+    }
+
+    function updateStatusUI() {
+      const rem = getActiveFonts().length;
+      const mainBadge = document.getElementById('status-main-badge');
+      const branchBadge = document.getElementById('status-branch-badge');
+      const extraBadge = document.getElementById('status-extra-badge');
+
+      mainBadge.textContent = state.mode === 'explore' ? `${rem} / 40 attive` : `Tu: ${rem} rimaste`;
+      const list = getActiveFonts();
+      const sCount = list.filter(f => f.t.is_serif).length;
+      if (sCount > 0 && sCount === list.length) {
+        branchBadge.textContent = `Serif (${sCount})`; branchBadge.className = 'badge badge-serif';
+      } else if (sCount === 0 && list.length > 0) {
+        branchBadge.textContent = `Sans (${list.length})`; branchBadge.className = 'badge badge-sans';
+      } else {
+        branchBadge.textContent = 'Serif + Sans'; branchBadge.className = 'badge badge-dark';
+      }
+
+      const isVs = state.mode === 'vs';
+      document.getElementById('explore-actions').style.display = isVs ? 'none' : 'flex';
+      document.getElementById('vs-actions').style.display = isVs ? 'flex' : 'none';
+      document.getElementById('btn-reset-label').textContent = isVs ? 'Nuova partita' : 'Ricomincia';
+
+      if (isVs) {
+        extraBadge.style.display = 'inline-flex';
+        extraBadge.textContent = state.turnOwner === 'human' ? `🟢 Tocca a te · T${state.turnNumber}` : `🟣 Computer · T${state.turnNumber}`;
+        extraBadge.className = state.turnOwner === 'human' ? 'badge badge-emerald' : 'badge badge-ai';
+      } else {
+        extraBadge.style.display = 'none';
+      }
+      updateArenaUI();
+    }
+
+    // =========================================================================
+    // 11. AZIONI, AI RANDOMICA PESATA & RESET CENTRALIZZATO
+    // =========================================================================
+    function pushUndo() {
+      state.history.push(new Set(state.humanEliminated));
+      if (state.history.length > 30) state.history.shift();
+    }
+
+    function filterExplore(keepBool) {
+      const qId = getActiveQId();
+      const q = qId ? Q_MAP.get(qId) : null;
+      if (!q) return;
+      pushUndo();
+      let removed = 0;
+      FONTS.forEach(f => {
+        if (!state.humanEliminated.has(f.name) && Boolean(f.t[q.id]) !== keepBool) {
+          state.humanEliminated.add(f.name);
+          removed++;
+        }
+      });
+      state.lockedQ = null; state.hoveredQ = null;
+      showFeedback(keepBool ? 'SÌ' : 'NO', `${q.text} → Applicati ${keepBool ? 'SÌ' : 'NO'}`, `Eliminate ${removed} carte (spostate in basso).`, false);
+      reorderCardsWithFLIP();
+      renderQuestions();
+      updateStatusUI();
+      applyHighlights();
+    }
+
+    function showFeedback(badgeText, title, sub, showNextPcBtn) {
+      const fb = document.getElementById('feedback-bar');
+      if (!fb) return;
+      fb.classList.add('show');
+      const b = document.getElementById('fb-badge');
+      b.textContent = badgeText;
+      b.style.background = badgeText === 'SÌ' ? 'var(--yes-solid)' : (badgeText === 'NO' ? '#DC2626' : 'var(--ai-accent)');
+      document.getElementById('fb-title').textContent = title;
+      document.getElementById('fb-sub').textContent = sub;
+      document.getElementById('fb-next-btn').style.display = showNextPcBtn ? 'inline-block' : 'none';
+    }
+
+    function resetAndStartNewMatch(autoRandom = false) {
+      clearAllTimers();
+      closeAllModals();
+
+      state.gameOver = false;
+      state.winner = null;
+      state.turnOwner = 'human';
+      state.turnPhase = 'idle';
+      state.turnNumber = 1;
+      state.humanEliminated = new Set();
+      state.aiEliminated = new Set();
+      state.humanSecret = null;
+      state.aiSecret = null;
+      state.askedByHuman = new Map();
+      state.askedByAi = new Map();
+      state.activeAiQuestion = null;
+      state.hoveredQ = null;
+      state.lockedQ = null;
+      state.history = [];
+      state.humanErrors = 0;
+      state.revealSecrets = false;
+
+      const fb = document.getElementById('feedback-bar');
+      if (fb) fb.classList.remove('show');
+      const bp = document.getElementById('board-pane');
+      if (bp) bp.scrollTop = 0;
+      const qs = document.getElementById('questions-scroll');
+      if (qs) qs.scrollTop = 0;
+
+      renderBoard();
+      renderQuestions();
+      updateStatusUI();
+      applyHighlights();
+      requestAnimationFrame(calibrateAll);
+
+      if (state.mode === 'vs') {
+        if (autoRandom) startVsMatch(FONTS[Math.floor(Math.random() * FONTS.length)]);
+        else openSetupModal();
+      }
+    }
+
+    function openSetupModal() {
+      const grid = document.getElementById('setup-grid');
+      if (!grid) return;
+      grid.innerHTML = '';
+      FONTS.forEach(f => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'setup-card';
+        b.innerHTML = `${generatePortraitSVG(f, state.artStyle)}<div class="setup-card-name" style="font-family:'${f.name}', ${f.t.is_serif ? 'serif' : 'sans-serif'};">${f.name}</div>`;
+        b.addEventListener('click', () => startVsMatch(f));
+        grid.appendChild(b);
+      });
+      openModal('setup-modal');
+    }
+
+    function startVsMatch(humanFont) {
+      closeAllModals();
+      state.humanSecret = humanFont;
+      const pool = FONTS.filter(f => f.name !== humanFont.name);
+      state.aiSecret = pool[Math.floor(Math.random() * pool.length)];
+      state.humanEliminated = new Set();
+      state.aiEliminated = new Set();
+      state.askedByHuman = new Map();
+      state.askedByAi = new Map();
+      state.activeAiQuestion = null;
+      state.turnNumber = 1;
+      state.humanErrors = 0;
+      state.revealSecrets = false;
+      state.gameOver = false;
+      state.winner = null;
+      state.turnOwner = 'human';
+      state.turnPhase = 'idle';
+      state.hoveredQ = null;
+      state.lockedQ = null;
+
+      const fb = document.getElementById('feedback-bar');
+      if (fb) fb.classList.remove('show');
+
+      renderBoard();
+      renderQuestions();
+      updateStatusUI();
+      applyHighlights();
+      requestAnimationFrame(calibrateAll);
+    }
+
+    function askComputerQuestion() {
+      if (state.mode !== 'vs' || state.gameOver || state.turnOwner !== 'human' || state.turnPhase !== 'idle') return;
+      const qId = getActiveQId();
+      if (!qId || state.askedByHuman.has(qId)) return;
+      const q = Q_MAP.get(qId);
+      const ans = Boolean(state.aiSecret.t[q.id]);
+
+      state.askedByHuman.set(q.id, ans);
+      state.lockedQ = null; state.hoveredQ = null;
+
+      let removed = 0;
+      FONTS.forEach(f => {
+        if (!state.humanEliminated.has(f.name) && Boolean(f.t[q.id]) !== ans) {
+          state.humanEliminated.add(f.name);
+          removed++;
+        }
+      });
+
+      reorderCardsWithFLIP();
+      renderQuestions();
+
+      const rem = getActiveFonts().length;
+      if (rem === 1) {
+        finishMatch(true, `Hai dedotto esattamente la font del Computer: ${state.aiSecret.name}!`);
+        return;
+      }
+
+      state.turnPhase = 'wait_pc';
+      updateStatusUI();
+      applyHighlights();
+      showFeedback(
+        ans ? 'SÌ' : 'NO',
+        `Il Computer risponde: ${ans ? 'SÌ!' : 'NO!'}`,
+        `Eliminate ${removed} carte (spostate in basso). Te ne restano ${rem}.`,
+        true
+      );
+    }
+
+    function submitHumanGuess(font) {
+      closeModal('card-modal');
+      if (state.gameOver) return;
+      if (font.name === state.aiSecret.name) {
+        finishMatch(true, `Colpo perfetto! Hai indovinato ${font.name} prima del Computer.`);
+      } else {
+        state.humanEliminated.add(font.name);
+        reorderCardsWithFLIP();
+        state.turnPhase = 'wait_pc';
+        updateStatusUI();
+        showFeedback(
+          'NO',
+          `Non era ${font.name}!`,
+          `${font.name} è stata scartata. Ora tocca al Computer fare una domanda.`,
+          true
+        );
+      }
+    }
+
+    /**
+     * AI intelligente ma NON prevedibile:
+     * calcola split = min(yes, no) e infoGain = 1 - expectedElim/total,
+     * crea un pool con le migliori 4–5 domande (split >= max(1, bestSplit - 2) se total > 4),
+     * poi estrae casualmente pesando con weight = (split + 0.5)^2.2.
+     */
+    function chooseSmartRandomAiQuestion() {
+      const cands = FONTS.filter(f => !state.aiEliminated.has(f.name));
+      const total = cands.length;
+      if (total <= 1) return null;
+
+      const allSerif = cands.every(f => f.t.is_serif);
+      const allSans = cands.every(f => !f.t.is_serif);
+
+      const evaluated = [];
+      QUESTIONS.forEach(q => {
+        if (state.askedByAi.has(q.id)) return;
+        if (allSerif && q.group === 'sans') return;
+        if (allSans && q.group === 'serif') return;
+        const yesCount = cands.filter(f => f.t[q.id]).length;
+        const noCount = total - yesCount;
+        if (yesCount === 0 || noCount === 0) return;
+
+        const split = Math.min(yesCount, noCount);
+        const expectedElim = (yesCount * yesCount + noCount * noCount) / total;
+        const infoGain = 1 - expectedElim / total;
+        evaluated.push({ q, split, infoGain });
+      });
+
+      if (!evaluated.length) return null;
+
+      // Ordina per split e guadagno informativo decrescente
+      evaluated.sort((a, b) => (b.split - a.split) || (b.infoGain - a.infoGain));
+      const bestSplit = evaluated[0].split;
+
+      let pool;
+      if (total > 4) {
+        pool = evaluated.filter(item => item.split >= Math.max(1, bestSplit - 2));
+        if (pool.length > 5) pool = pool.slice(0, 5);
+      } else {
+        pool = evaluated.slice(0, Math.min(4, evaluated.length));
+      }
+
+      // Estrazione casuale pesata: weight = Math.pow(split + 0.5, 2.2)
+      const weights = pool.map(item => Math.pow(item.split + 0.5, 2.2));
+      const totalWeight = weights.reduce((acc, w) => acc + w, 0);
+      let r = Math.random() * totalWeight;
+      for (let i = 0; i < pool.length; i++) {
+        r -= weights[i];
+        if (r <= 0) return pool[i].q;
+      }
+      return pool[0].q;
+    }
+
+    function startComputerTurn() {
+      document.getElementById('feedback-bar').classList.remove('show');
+      const aiRem = FONTS.length - state.aiEliminated.size;
+      if (aiRem <= 1) {
+        finishMatch(false, `Il Computer ha indovinato la tua font: ${state.humanSecret.name}!`);
+        return;
+      }
+
+      const q = chooseSmartRandomAiQuestion();
+      if (!q) {
+        finishMatch(false, `Il Computer ha individuato la tua font: ${state.humanSecret.name}!`);
+        return;
+      }
+
+      state.activeAiQuestion = q;
+      state.turnOwner = 'ai';
+      state.turnPhase = 'answering';
+      updateStatusUI();
+
+      document.getElementById('ai-q-turn-label').textContent = `Turno ${state.turnNumber} · Domanda del Computer (${aiRem} candidate)`;
+      document.getElementById('ai-q-text').textContent = q.text;
+      document.getElementById('ai-secret-portrait').innerHTML = generatePortraitSVG(state.humanSecret, state.artStyle);
+      document.getElementById('ai-secret-name').textContent = state.humanSecret.name;
+      document.getElementById('ai-secret-name').style.fontFamily = `'${state.humanSecret.name}', ${state.humanSecret.t.is_serif ? 'serif' : 'sans-serif'}`;
+
+      const specBox = document.getElementById('ai-specimen-box');
+      specBox.className = `specimen-panel ${q.hl || ''}`;
+      if (state.aiLocalMetrics) specBox.classList.add('local-show-metrics');
+
+      const gl = document.getElementById('ai-glifo');
+      const dg = document.getElementById('ai-diag');
+      gl.style.fontFamily = `'${state.humanSecret.name}', ${state.humanSecret.t.is_serif ? 'serif' : 'sans-serif'}`;
+      dg.style.fontFamily = `'${state.humanSecret.name}', ${state.humanSecret.t.is_serif ? 'serif' : 'sans-serif'}`;
+      dg.classList.toggle('is-oldstyle-nums', Boolean(state.humanSecret.t.oldstyle_nums));
+
+      document.getElementById('ai-error-box').classList.remove('show');
+      document.getElementById('ai-ok-box').classList.remove('show');
+      document.getElementById('ai-answer-buttons').style.display = 'grid';
+      document.getElementById('ai-continue-btn').style.display = 'none';
+
+      openModal('ai-turn-modal');
+      requestAnimationFrame(() => calibrateElement(gl));
+    }
+
+    function handleHumanAnswerToAi(userBool) {
+      const q = state.activeAiQuestion;
+      if (!q) return;
+      const expectedBool = Boolean(state.humanSecret.t[q.id]);
+      const errBox = document.getElementById('ai-error-box');
+      const okBox = document.getElementById('ai-ok-box');
+
+      if (userBool !== expectedBool) {
+        state.humanErrors++;
+        updateStatusUI();
+        errBox.innerHTML = explainFontTrait(state.humanSecret, q.id, expectedBool);
+        errBox.classList.remove('show');
+        void errBox.offsetWidth;
+        errBox.classList.add('show');
+        return;
+      }
+
+      errBox.classList.remove('show');
+      state.askedByAi.set(q.id, expectedBool);
+
+      let removed = 0;
+      FONTS.forEach(f => {
+        if (!state.aiEliminated.has(f.name) && Boolean(f.t[q.id]) !== expectedBool) {
+          state.aiEliminated.add(f.name);
+          removed++;
+        }
+      });
+      const aiRem = FONTS.length - state.aiEliminated.size;
+
+      okBox.innerHTML = `<strong>Esatto!</strong> Il Computer ha scartato <strong>${removed}</strong> font. Gliene restano <strong>${aiRem}</strong>.`;
+      okBox.classList.add('show');
+      document.getElementById('ai-answer-buttons').style.display = 'none';
+
+      const contBtn = document.getElementById('ai-continue-btn');
+      contBtn.style.display = 'block';
+      contBtn.textContent = aiRem === 1 ? 'Vedi risultato finale →' : 'Al mio turno →';
+      updateStatusUI();
+    }
+
+    function finishMatch(humanWon, subMsg) {
+      state.gameOver = true;
+      state.winner = humanWon ? 'human' : 'ai';
+      state.revealSecrets = true;
+      closeAllModals();
+      updateArenaUI();
+
+      const head = document.getElementById('rm-head');
+      head.style.background = humanWon ? 'var(--yes-solid)' : 'var(--ai-accent)';
+      document.getElementById('rm-title').textContent = humanWon ? '🏆 Hai vinto!' : '🤖 Ha vinto il Computer';
+      document.getElementById('rm-sub').textContent = subMsg;
+
+      document.getElementById('rm-pc-portrait').innerHTML = generatePortraitSVG(state.aiSecret, state.artStyle);
+      document.getElementById('rm-pc-name').textContent = state.aiSecret.name;
+      document.getElementById('rm-pc-name').style.fontFamily = `'${state.aiSecret.name}', ${state.aiSecret.t.is_serif ? 'serif' : 'sans-serif'}`;
+
+      document.getElementById('rm-hum-portrait').innerHTML = generatePortraitSVG(state.humanSecret, state.artStyle);
+      document.getElementById('rm-hum-name').textContent = state.humanSecret.name;
+      document.getElementById('rm-hum-name').style.fontFamily = `'${state.humanSecret.name}', ${state.humanSecret.t.is_serif ? 'serif' : 'sans-serif'}`;
+
+      const verdict = state.humanErrors === 0 ? 'Occhio da tipografo!' : `${state.humanErrors} ${state.humanErrors === 1 ? 'errore' : 'errori'} di verifica.`;
+      document.getElementById('rm-stats').textContent = `Turni giocati: ${state.turnNumber} · Errori nelle risposte: ${state.humanErrors} — ${verdict}`;
+
+      openModal('result-modal');
+    }
+
+    function openCardModal(f) {
+      state.inspectedFont = f;
+      document.getElementById('cm-gender').textContent = f.t.is_serif ? 'Donna · Serif' : 'Uomo · Sans-serif';
+      document.getElementById('cm-family').textContent = FAMILY_META[f.family].label;
+      const nameEl = document.getElementById('cm-name');
+      nameEl.textContent = f.name;
+      nameEl.style.fontFamily = `'${f.name}', ${f.t.is_serif ? 'serif' : 'sans-serif'}`;
+      document.getElementById('cm-portrait').innerHTML = generatePortraitSVG(f, state.artStyle);
+
+      const gl = document.getElementById('cm-glifo');
+      const dg = document.getElementById('cm-diag');
+      gl.style.fontFamily = `'${f.name}', ${f.t.is_serif ? 'serif' : 'sans-serif'}`;
+      dg.style.fontFamily = `'${f.name}', ${f.t.is_serif ? 'serif' : 'sans-serif'}`;
+      dg.classList.toggle('is-oldstyle-nums', Boolean(f.t.oldstyle_nums));
+
+      const specWrap = document.getElementById('cm-specimen-wrap');
+      const qId = getActiveQId();
+      const q = qId ? Q_MAP.get(qId) : null;
+      specWrap.className = `specimen-panel ${q && q.hl ? q.hl : ''}`;
+
+      const canGuess = state.mode === 'vs' && !state.gameOver && state.turnOwner === 'human' && state.turnPhase === 'idle' && !state.humanEliminated.has(f.name);
+      document.getElementById('cm-guess-btn').style.display = canGuess ? 'inline-block' : 'none';
+      document.getElementById('cm-toggle-elim-btn').style.display = state.mode === 'explore' ? 'inline-block' : 'none';
+
+      openModal('card-modal');
+      requestAnimationFrame(() => calibrateElement(gl));
+    }
+
+    // =========================================================================
+    // 12. LISTENER PERSISTENTI
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const nextMode = btn.dataset.mode;
+          if (nextMode === state.mode) return;
+          state.mode = nextMode;
+          document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active', 'active-vs'));
+          btn.classList.add(nextMode === 'explore' ? 'active' : 'active-vs');
+          resetAndStartNewMatch(false);
+        });
+      });
+
+      document.querySelectorAll('.style-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.artStyle = btn.dataset.style;
+          updateAllPortraits();
+        });
+      });
+
+      document.getElementById('btn-metrics').addEventListener('click', () => {
+        state.showMetrics = !state.showMetrics;
+        document.body.classList.toggle('show-metrics', state.showMetrics);
+        document.getElementById('btn-metrics').classList.toggle('is-on', state.showMetrics);
+        if (state.showMetrics) requestAnimationFrame(calibrateAll);
+      });
+
+      document.getElementById('btn-names').addEventListener('click', () => {
+        state.hideNames = !state.hideNames;
+        document.body.classList.toggle('hide-names', state.hideNames);
+        document.getElementById('btn-names').classList.toggle('is-on-amber', state.hideNames);
+        document.getElementById('btn-names-label').textContent = state.hideNames ? 'Mostra Nomi' : 'Nascondi Nomi';
+      });
+
+      document.getElementById('btn-reset').addEventListener('click', () => resetAndStartNewMatch(false));
+      document.getElementById('btn-play-again').addEventListener('click', () => resetAndStartNewMatch(false));
+      document.getElementById('btn-copy-result').addEventListener('click', async () => {
+  const esito = state.winner === 'human' ? 'Ho vinto' : 'Ha vinto il Computer';
+  const txt = `GLIFO · ${esito} in ${state.turnNumber} turni (${state.humanErrors} errori)!\nSfida i tuoi amici: https://www.mvcca.it/backdoor/indovina-font-glifo/`;
+  const btn = document.getElementById('btn-copy-result');
+  try {
+    await navigator.clipboard.writeText(txt);
+    btn.textContent = '✅ Risultato copiato!';
+  } catch (_) {
+    window.prompt('Copia questo testo:', txt);
+  }
+  setTimeout(() => { btn.textContent = '📋 Copia risultato e sfida gli amici'; }, 2400);
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  ['card-modal', 'setup-modal', 'result-modal'].forEach(id => {
+    const m = document.getElementById(id);
+    if (m && m.classList.contains('open')) closeModal(id);
+  });
+});
+      document.getElementById('setup-random-btn').addEventListener('click', () => startVsMatch(FONTS[Math.floor(Math.random() * FONTS.length)]));
+
+      document.getElementById('btn-filter-yes').addEventListener('click', () => filterExplore(true));
+      document.getElementById('btn-filter-no').addEventListener('click', () => filterExplore(false));
+      document.getElementById('btn-undo').addEventListener('click', () => {
+        if (!state.history.length) return;
+        state.humanEliminated = state.history.pop();
+        reorderCardsWithFLIP();
+        renderQuestions();
+        updateStatusUI();
+        applyHighlights();
+      });
+
+      document.getElementById('btn-ask-ai').addEventListener('click', askComputerQuestion);
+      document.getElementById('btn-unpin-vs').addEventListener('click', () => {
+        state.lockedQ = null; state.hoveredQ = null;
+        renderQuestions(); applyHighlights();
+      });
+      document.getElementById('vs-human-slot').addEventListener('click', () => {
+        if (state.humanSecret) openCardModal(state.humanSecret);
+      });
+      document.getElementById('fb-next-btn').addEventListener('click', startComputerTurn);
+      document.getElementById('fb-close').addEventListener('click', () => document.getElementById('feedback-bar').classList.remove('show'));
+
+      document.getElementById('mob-pin-btn').addEventListener('click', () => {
+        const qId = getActiveQId();
+        if (!qId) return;
+        state.lockedQ = state.lockedQ === qId ? null : qId;
+        renderQuestions(); applyHighlights();
+      });
+      document.getElementById('mob-act-a').addEventListener('click', () => {
+        if (state.mode === 'explore') filterExplore(true);
+        else askComputerQuestion();
+      });
+      document.getElementById('mob-act-b').addEventListener('click', () => {
+        if (state.mode === 'explore') filterExplore(false);
+      });
+
+      document.getElementById('ai-local-metrics-btn').addEventListener('click', () => {
+        state.aiLocalMetrics = !state.aiLocalMetrics;
+        document.getElementById('ai-specimen-box').classList.toggle('local-show-metrics', state.aiLocalMetrics);
+        document.getElementById('ai-local-metrics-btn').classList.toggle('is-on', state.aiLocalMetrics);
+        if (state.aiLocalMetrics) requestAnimationFrame(() => calibrateElement(document.getElementById('ai-glifo')));
+      });
+      document.getElementById('ai-ans-yes').addEventListener('click', () => handleHumanAnswerToAi(true));
+      document.getElementById('ai-ans-no').addEventListener('click', () => handleHumanAnswerToAi(false));
+      document.getElementById('ai-continue-btn').addEventListener('click', () => {
+        closeModal('ai-turn-modal');
+        const aiRem = FONTS.length - state.aiEliminated.size;
+        if (aiRem <= 1) {
+          finishMatch(false, `Il Computer ha indovinato la tua font: ${state.humanSecret.name}!`);
+        } else {
+          state.turnNumber++;
+          state.turnOwner = 'human';
+          state.turnPhase = 'idle';
+          updateStatusUI();
+          applyHighlights();
+        }
+      });
+
+      document.getElementById('cm-close').addEventListener('click', () => closeModal('card-modal'));
+      document.getElementById('cm-done-btn').addEventListener('click', () => closeModal('card-modal'));
+      document.getElementById('cm-guess-btn').addEventListener('click', () => {
+        if (state.inspectedFont) submitHumanGuess(state.inspectedFont);
+      });
+      document.getElementById('cm-toggle-elim-btn').addEventListener('click', () => {
+        if (!state.inspectedFont || state.mode !== 'explore') return;
+        pushUndo();
+        const nm = state.inspectedFont.name;
+        if (state.humanEliminated.has(nm)) state.humanEliminated.delete(nm);
+        else state.humanEliminated.add(nm);
+        reorderCardsWithFLIP();
+        renderQuestions();
+        updateStatusUI();
+        applyHighlights();
+      });
+      document.getElementById('card-modal').addEventListener('click', e => {
+        if (e.target.id === 'card-modal') closeModal('card-modal');
+      });
+
+      let rTimer;
+      const recalib = () => { clearTimeout(rTimer); rTimer = setTimeout(calibrateAll, 140); };
+      window.addEventListener('resize', recalib);
+      window.addEventListener('orientationchange', () => safeTimeout(calibrateAll, 240));
+
+      async function boot() {
+        renderBoard();
+        renderQuestions();
+        updateStatusUI();
+        applyHighlights();
+        try {
+          if (document.fonts) {
+            await Promise.allSettled(FONTS.map(f => document.fonts.load(`400 48px "${f.name}"`)));
+            await document.fonts.ready;
+          }
+        } catch (_) {}
+        ratioCache.clear();
+        calibrateAll();
+        safeTimeout(() => { ratioCache.clear(); calibrateAll(); }, 380);
+      }
+      boot();
+    });
+  </script>
+</body>
+</html>
